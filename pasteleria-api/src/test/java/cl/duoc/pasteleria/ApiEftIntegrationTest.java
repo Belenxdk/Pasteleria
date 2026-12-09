@@ -98,6 +98,8 @@ class ApiEftIntegrationTest {
         assertEquals(1, stock(segundo));
         pedido.put("items", List.of(linea(primero, 0)));
         respuesta("POST", "/ordenes", token, pedido, 400);
+        pedido.put("items", List.of(Map.of("productoId", primero.getId(), "cantidad", 1.5)));
+        respuesta("POST", "/ordenes", token, pedido, 400);
         pedido.put("items", List.of(linea(primero, 1)));
         pedido.put("totalEsperado", 9);
         respuesta("POST", "/ordenes", token, pedido, 409);
