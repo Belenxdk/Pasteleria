@@ -7,11 +7,12 @@ import cl.duoc.pasteleria.modelo.Usuario;
 import cl.duoc.pasteleria.repositorio.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import io.jsonwebtoken.JwtException;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 @Service
 public class AuthService {
-
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
@@ -23,29 +24,13 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest solicitud) {
-        Usuario usuario = usuarios.findByEmail(solicitud.email())
+        if (solicitud.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new CredencialesInvalidasException();
+        }
+        Usuario usuario = usuarios.findByEmail(solicitud.email().strip().toLowerCase(Locale.ROOT))
+                .filter(Usuario::puedeAutenticarse)
                 .filter(u -> encoder.matches(solicitud.password(), u.getPassword()))
                 .orElseThrow(CredencialesInvalidasException::new);
-
-        String token = jwt.generar(usuario);
-        return new LoginResponse(token, usuario.getNombre(), usuario.getEmail(), usuario.getRol().name());
-    }
-    public LoginResponse renovar(String cabecera) {
-        if (cabecera == null || !cabecera.startsWith("Bearer ")) {
-            throw new CredencialesInvalidasException();
-        }
-
-        String correo;
-        try {
-            correo = jwt.leer(cabecera.substring(7)).getSubject();
-        } catch (JwtException | IllegalArgumentException e) {
-            throw new CredencialesInvalidasException();
-        }
-
-        Usuario usuario = usuarios.findByEmail(correo)
-                .orElseThrow(CredencialesInvalidasException::new);
-
-        return new LoginResponse(jwt.generar(usuario), usuario.getNombre(),
-                usuario.getEmail(), usuario.getRol().name());
+        return new LoginResponse(jwt.generar(usuario), usuario.getNombre(), usuario.getEmail(), usuario.getRol().name());
     }
 }

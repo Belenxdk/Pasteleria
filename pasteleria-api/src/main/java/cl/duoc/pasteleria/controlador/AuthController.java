@@ -1,18 +1,21 @@
 package cl.duoc.pasteleria.controlador;
 
-import cl.duoc.pasteleria.dto.LoginRequest;
-import cl.duoc.pasteleria.dto.LoginResponse;
-import cl.duoc.pasteleria.dto.RegistroRequest;
+import cl.duoc.pasteleria.dto.*;
 import cl.duoc.pasteleria.servicio.AuthService;
 import cl.duoc.pasteleria.servicio.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@Tag(name = "Autenticación", description = "Registro, ingreso y verificación de la sesión.")
 public class AuthController {
-
     private final AuthService servicio;
     private final UsuarioService usuarios;
 
@@ -21,19 +24,31 @@ public class AuthController {
         this.usuarios = usuarios;
     }
 
+    @Operation(summary = "Iniciar sesión", description = "Ruta pública. Verifica la contraseña BCrypt y emite un JWT.")
+    @ApiResponse(responseCode = "200", description = "Token de acceso emitido")
+    @ApiResponse(responseCode = "400", description = "Faltan datos obligatorios")
+    @ApiResponse(responseCode = "401", description = "Credenciales incorrectas")
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest solicitud) {
         return servicio.login(solicitud);
     }
 
+    @Operation(summary = "Registrar un cliente", description = "Ruta pública. Valida RUN, fecha y datos de contacto. Asigna el rol CLIENTE.")
+    @ApiResponse(responseCode = "201", description = "Cliente creado y token emitido")
+    @ApiResponse(responseCode = "400", description = "Campos inválidos. El objeto campos indica dónde corregirlos")
+    @ApiResponse(responseCode = "409", description = "Correo o RUN duplicado")
     @PostMapping("/registro")
     @ResponseStatus(HttpStatus.CREATED)
     public LoginResponse registro(@Valid @RequestBody RegistroRequest solicitud) {
         return usuarios.registrar(solicitud);
     }
 
-    @PostMapping("/renovar")
-    public LoginResponse renovar(@RequestHeader(value = "Authorization", required = false) String cabecera) {
-        return servicio.renovar(cabecera);
+    @Operation(summary = "Consultar mi sesión", description = "Cualquier rol autenticado. Devuelve identidad, rol vigente en base de datos y vencimiento.")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "200", description = "Sesión vigente")
+    @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o cuenta inaccesible")
+    @GetMapping("/me")
+    public SesionRespuesta me(@AuthenticationPrincipal SesionRespuesta sesion) {
+        return sesion;
     }
 }

@@ -2,113 +2,119 @@ package cl.duoc.pasteleria.servicio;
 
 import cl.duoc.pasteleria.dto.LineaPedido;
 import cl.duoc.pasteleria.dto.PedidoRequest;
-import cl.duoc.pasteleria.error.CredencialesInvalidasException;
-import cl.duoc.pasteleria.error.RecursoNoEncontradoException;
-import cl.duoc.pasteleria.error.StockInsuficienteException;
-import cl.duoc.pasteleria.modelo.Orden;
-import cl.duoc.pasteleria.modelo.Producto;
-import cl.duoc.pasteleria.modelo.Rol;
-import cl.duoc.pasteleria.modelo.Usuario;
-import cl.duoc.pasteleria.repositorio.OrdenRepository;
-import cl.duoc.pasteleria.repositorio.ProductoRepository;
-import cl.duoc.pasteleria.repositorio.UsuarioRepository;
+import cl.duoc.pasteleria.error.*;
+import cl.duoc.pasteleria.modelo.*;
+import cl.duoc.pasteleria.repositorio.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class OrdenServiceTest {
-
-    private static final String EMAIL = "cliente@milsabores.cl";
-
-    private ProductoRepository productos;
-    private OrdenRepository ordenes;
-    private UsuarioRepository usuarios;
+    @Mock private ProductoRepository productos;
+    @Mock private OrdenRepository ordenes;
+    @Mock private UsuarioRepository usuarios;
     private OrdenService servicio;
-    private Producto brownies;
+    private Producto producto;
 
     @BeforeEach
     void preparar() {
-        productos = mock(ProductoRepository.class);
-        ordenes = mock(OrdenRepository.class);
-        usuarios = mock(UsuarioRepository.class);
-        servicio = new OrdenService(productos, ordenes, usuarios);
-
-        Usuario cliente = new Usuario();
-        cliente.setNombre("Cliente");
-        cliente.setEmail(EMAIL);
-        cliente.setRol(Rol.CLIENTE);
-
-        brownies = new Producto();
-        brownies.setId("brownies");
-        brownies.setNombre("Brownies Artesanales");
-        brownies.setPrecio(7500);
-        brownies.setStock(10);
-        brownies.setActivo(true);
-
-        when(usuarios.findByEmail(EMAIL)).thenReturn(Optional.of(cliente));
-        when(productos.findById("brownies")).thenReturn(Optional.of(brownies));
-        when(ordenes.save(any(Orden.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        servicio = new OrdenService(productos, ordenes, usuarios, new DescuentoService());
+        producto = new Producto();
+        producto.setId("torta");
+        producto.setNombre("Torta");
+        producto.setStock(4);
+        producto.setPrecio(1000);
+        producto.setPrecioAnterior(1200);
     }
 
-    private PedidoRequest pedidoDe(String productoId, int cantidad) {
-        return new PedidoRequest("Calle 123", List.of(new LineaPedido(productoId, cantidad)));
+    private PedidoRequest pedido(EstadoPago estado, int cantidad, Integer total, UUID clave) {
+        return new PedidoRequest("Calle Dulce 25", List.of(new LineaPedido("torta", cantidad)), estado, clave, total);
+    }
+
+    private void compradorAutorizado() {
+        Usuario comprador = new Usuario();
+        comprador.setId(1L);
+        comprador.setEmail("cliente@example.test");
+        comprador.setRol(Rol.CLIENTE);
+        when(usuarios.bloquearPorId(1L)).thenReturn(Optional.of(comprador));
     }
 
     @Test
-    void compraCorrectaCalculaElTotalYDescuentaElStock() {
-        Orden orden = servicio.crear(EMAIL, pedidoDe("brownies", 2));
+    void agrupaProductosYAplicaPrecioVigente() {
+        compradorAutorizado();
+        when(productos.bloquearPorId("torta")).thenReturn(Optional.of(producto));
+        when(ordenes.save(any())).thenAnswer(call -> call.getArgument(0));
+        var solicitud = new PedidoRequest("Calle Dulce 25",
+                List.of(new LineaPedido("torta", 1), new LineaPedido("torta", 2)),
+                EstadoPago.APROBADO, UUID.randomUUID(), 3000);
 
-        assertEquals(15000, orden.getTotal());
-        assertEquals("Pendiente", orden.getEstado());
-        assertEquals(8, brownies.getStock());
+        Orden orden = servicio.crear(1L, solicitud);
+
+        assertEquals(1, producto.getStock());
+        assertEquals(1, orden.getItems().size());
+        assertEquals(3, orden.getItems().getFirst().getCantidad());
+        assertEquals(3600, orden.getSubtotal());
+        assertEquals(600, orden.getDescuento());
+        assertEquals(3000, orden.getTotal());
+        assertEquals(EstadoOrden.PENDIENTE, orden.getEstado());
+        assertEquals(EstadoPago.APROBADO, orden.getEstadoPago());
     }
 
     @Test
-    void elCompradorSaleDelUsuarioAutenticado() {
-        Orden orden = servicio.crear(EMAIL, pedidoDe("brownies", 1));
-
-        assertEquals("Cliente", orden.getCliente());
-        assertEquals(EMAIL, orden.getEmail());
-        assertEquals(EMAIL, orden.getUsuarioId());
+    void rechazoPersisteSinModificarExistencias() {
+        compradorAutorizado();
+        when(productos.bloquearPorId("torta")).thenReturn(Optional.of(producto));
+        when(ordenes.save(any())).thenAnswer(call -> call.getArgument(0));
+        Orden orden = servicio.crear(1L, pedido(EstadoPago.RECHAZADO, 2, 2000, UUID.randomUUID()));
+        assertEquals(4, producto.getStock());
+        assertEquals(EstadoOrden.PAGO_RECHAZADO, orden.getEstado());
+        assertEquals(EstadoPago.RECHAZADO, orden.getEstadoPago());
+        verify(ordenes).save(orden);
     }
 
     @Test
-    void conUnUsuarioInexistenteLanzaErrorYNoToqueElStock() {
-        assertThrows(CredencialesInvalidasException.class,
-                () -> servicio.crear("fantasma@milsabores.cl", pedidoDe("brownies", 1)));
+    void claveDuplicadaDevuelveMismaOrdenYColisionRechaza() {
+        compradorAutorizado();
+        UUID clave = UUID.randomUUID();
+        PedidoRequest solicitud = pedido(EstadoPago.APROBADO, 2, null, clave);
+        when(productos.bloquearPorId("torta")).thenReturn(Optional.of(producto));
+        when(ordenes.save(any())).thenAnswer(call -> call.getArgument(0));
+        Orden orden = servicio.crear(1L, solicitud);
+        when(ordenes.findByCompradorIdAndClaveSolicitud(1L, clave.toString())).thenReturn(Optional.of(orden));
 
-        assertEquals(10, brownies.getStock());
-        verify(ordenes, never()).save(any(Orden.class));
+        assertSame(orden, servicio.crear(1L, solicitud));
+        assertThrows(ConflictoException.class, () -> servicio.crear(1L, pedido(EstadoPago.RECHAZADO, 2, null, clave)));
+        verify(ordenes, times(1)).save(any());
+        assertEquals(2, producto.getStock());
     }
 
     @Test
-    void conStockInsuficienteLanzaErrorYNoGuardaLaOrden() {
-        assertThrows(StockInsuficienteException.class,
-                () -> servicio.crear(EMAIL, pedidoDe("brownies", 11)));
-
-        assertEquals(10, brownies.getStock());
-        verify(ordenes, never()).save(any(Orden.class));
+    void productoInactivoEsInaccesible() {
+        compradorAutorizado();
+        producto.setActivo(false);
+        when(productos.bloquearPorId("torta")).thenReturn(Optional.of(producto));
+        var solicitud = pedido(EstadoPago.APROBADO, 1, null, UUID.randomUUID());
+        assertThrows(RecursoNoEncontradoException.class, () -> servicio.crear(1L, solicitud));
+        verify(ordenes, never()).save(any());
     }
 
     @Test
-    void conUnProductoInexistenteLanzaError() {
-        assertThrows(RecursoNoEncontradoException.class,
-                () -> servicio.crear(EMAIL, pedidoDe("no-existe", 1)));
-    }
-
-    @Test
-    void obtenerUnaOrdenInexistenteLanzaError() {
-        assertThrows(RecursoNoEncontradoException.class,
-                () -> servicio.obtener("no-existe"));
+    void precioDesactualizadoImpideGuardarLaOrden() {
+        compradorAutorizado();
+        when(productos.bloquearPorId("torta")).thenReturn(Optional.of(producto));
+        var solicitud = pedido(EstadoPago.APROBADO, 1, 1, UUID.randomUUID());
+        assertThrows(ConflictoException.class, () -> servicio.crear(1L, solicitud));
+        verify(ordenes, never()).save(any());
     }
 }
