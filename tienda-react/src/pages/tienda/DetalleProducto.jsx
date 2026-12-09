@@ -24,7 +24,7 @@ export default function DetalleProducto() {
   const cantidadValida = Number.isInteger(unidades) && unidades > 0 && unidades <= disponibles
   return <Container as="main" className="py-4">
     <Link to="/productos">Volver a productos</Link>
-    {cargando ? <div className="py-5 text-center"><Spinner role="status" /><p>Cargando producto…</p></div> : error ? <Alert variant="danger" className="mt-3">{error}</Alert> : producto && <Row className="g-4 mt-2 align-items-start">
+    {cargando ? <div className="py-5 text-center"><h1 className="h2">Detalle de producto</h1><Spinner role="status" /><p>Cargando producto…</p></div> : error ? <Alert variant="danger" className="mt-3"><h1 className="h2">Producto no disponible</h1>{error}</Alert> : producto && <Row className="g-4 mt-2 align-items-start">
       <Col md={6}><img className="img-fluid detalle-imagen" src={producto.imagen} alt={producto.nombre} /></Col>
       <Col md={6}><h1>{producto.nombre}</h1><p><Link to={`/productos?categoria=${encodeURIComponent(producto.categoria)}`}>{producto.categoria}</Link></p><PrecioProducto producto={producto} /><p>{producto.descripcion || 'Sin descripción disponible.'}</p><p>Stock disponible: {producto.stock}</p><p>En tu carrito: {enCarrito}</p>
       <Form.Group className="mb-3" controlId="unidades-detalle"><Form.Label>Cantidad</Form.Label><Form.Control type="number" min={1} max={disponibles} step={1} value={unidades} disabled={!disponibles} onChange={e => { setUnidades(Number(e.target.value)); setAgregado(false) }} /></Form.Group>

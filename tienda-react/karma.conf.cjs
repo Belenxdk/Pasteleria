@@ -12,11 +12,12 @@ module.exports = function (config) {
       devtool: "inline-source-map",
       // En las pruebas se simula la API; no se hacen solicitudes reales.
       plugins: [new webpack.DefinePlugin({
-        "import.meta.env.VITE_API_URL": JSON.stringify("http://localhost:8080/api/v1"),
+        "import.meta.env.VITE_API_URL": JSON.stringify("http://localhost:8081/api/v1"),
       })],
       resolve: { extensions: [".js", ".jsx", ".json"] },
       module: {
         rules: [
+          { test: /\.css$/, type: 'asset/source' },
           { test: /\.[jt]sx?$/, include: path.resolve(__dirname, "src"), exclude: path.resolve(__dirname, "src/tests"), use: { loader: "babel-loader", options: { babelrc: false, configFile: false, presets: [["@babel/preset-react", { runtime: "automatic" }]], plugins: ["babel-plugin-istanbul"] } } },
           { test: /\.jsx$/, include: path.resolve(__dirname, "src/tests"), use: { loader: "babel-loader", options: { babelrc: false, configFile: false, presets: [["@babel/preset-react", { runtime: "automatic" }]] } } },
         ],
@@ -31,7 +32,15 @@ module.exports = function (config) {
         { type: "json-summary", subdir: ".", file: "coverage-summary.json" },
       ],
     },
-    browsers: ["ChromeHeadless"],
+    hostname: "127.0.0.1",
+    listenAddress: "127.0.0.1",
+    customLaunchers: {
+      ChromeHeadlessLocal: {
+        base: "ChromeHeadless",
+        flags: ["--no-proxy-server", "--disable-background-networking"],
+      },
+    },
+    browsers: ["ChromeHeadlessLocal"],
     singleRun: true,
     autoWatch: false,
     browserNoActivityTimeout: 60000,

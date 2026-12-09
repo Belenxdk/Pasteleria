@@ -1,24 +1,39 @@
-import { Navigate } from "react-router-dom";
-import { obtenerSesion } from "../../data/auth.js";
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { useSesion } from '../../context/SesionContext.jsx'
+import { verificarSesion } from '../../data/auth.js'
 
-function RutaAdmin({ children, roles = ["ADMIN"] }) {
-  const sesion = obtenerSesion();
+export default function RutaAdmin({ children, roles = ['ADMIN'] }) {
+  const { estado, usuario } = useSesion()
+  const ubicacion = useLocation()
 
-  if (!sesion) {
-    return <Navigate to="/login" replace />;
+  if (estado === 'verificando') {
+    return <main className="container py-4">
+      <h1 className="h2">Verificando sesión</h1>
+      <p role="status">Comprobando los permisos de tu cuenta…</p>
+    </main>
   }
 
-  if (!roles.includes(sesion.rol)) {
-    return (
-      <div className="container py-4">
-        <div className="alert alert-danger" role="alert">
-          Tu cuenta no tiene permisos para ver esta página.
-        </div>
-      </div>
-    );
+  if (estado === 'error') {
+    return <main className="container py-4">
+      <h1 className="h2">No se pudo verificar la sesión</h1>
+      <p role="alert">Comprueba la conexión con la tienda.</p>
+      <button type="button" className="btn btn-primario" onClick={verificarSesion}>Reintentar</button>
+    </main>
   }
 
-  return children;
+  if (!usuario) {
+    return <Navigate to="/login" replace state={{
+      destino: ubicacion.pathname + ubicacion.search, vencida: estado === 'invalida',
+    }} />
+  }
+
+  if (!roles.includes(usuario.rol)) {
+    return <main className="container py-4">
+      <h1 className="h2">Acceso denegado</h1>
+      <p className="alert alert-danger" role="alert">Tu cuenta no tiene permisos para ver esta página.</p>
+      <Link to="/">Volver a la tienda</Link>
+    </main>
+  }
+
+  return children
 }
-
-export default RutaAdmin;

@@ -20,7 +20,7 @@ function Home() {
             try {
                 const datos = await listarProductos()
                 if (!ignorar) {
-                    setFavoritos(datos.filter((p) => idsFavoritos.includes(p.id)))
+                    setFavoritos(datos.filter((p) => idsFavoritos.includes(p.id) && p.activo !== false))
                 }
             } catch (e) {
                 if (!ignorar) setError(mensajeDeError(e))
@@ -36,7 +36,7 @@ function Home() {
     }, [])
 
     return (
-        <>
+        <main>
             <Portada />
 
             <Container as="section" className="py-4">
@@ -78,7 +78,7 @@ function Home() {
                     </Row>
                 </Container>
             </section>
-        </>
+        </main>
     )
 }
 

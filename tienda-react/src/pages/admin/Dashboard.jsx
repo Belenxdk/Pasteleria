@@ -3,14 +3,14 @@ import { Link } from "react-router-dom";
 import { listarProductos } from "../../servicios/productos.js";
 import { listarUsuarios } from "../../servicios/usuarios.js";
 import { mensajeDeError } from "../../servicios/errores.js";
-import { obtenerSesion } from "../../data/auth.js";
+import { useSesion } from "../../context/SesionContext.jsx";
 
 function Dashboard() {
   const [productos, setProductos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const sesion = obtenerSesion();
+  const { usuario: sesion } = useSesion();
   const esAdmin = sesion?.rol === "ADMIN";
 
   useEffect(() => {
@@ -43,8 +43,8 @@ function Dashboard() {
   ).length;
 
   return (
-    <section className="container py-4">
-      <h2>Panel de administración</h2>
+    <main className="container py-4">
+      <h1 className="h2">Panel de administración</h1>
       <p>Bienvenido, {sesion?.nombre}.</p>
 
       {error && (
@@ -57,7 +57,7 @@ function Dashboard() {
         <div className="col-12 col-md-4">
           <div className="card h-100 shadow-sm">
             <div className="card-body">
-              <h3 className="h5">Productos registrados</h3>
+              <h2 className="h5">Productos registrados</h2>
               <p className="display-6 mb-0">
                 {cargando ? "-" : productos.length}
               </p>
@@ -69,7 +69,7 @@ function Dashboard() {
           <div className="col-12 col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h3 className="h5">Usuarios registrados</h3>
+                <h2 className="h5">Usuarios registrados</h2>
                 <p className="display-6 mb-0">
                   {cargando ? "-" : usuarios.length}
                 </p>
@@ -81,7 +81,7 @@ function Dashboard() {
         <div className="col-12 col-md-4">
           <div className="card h-100 shadow-sm">
             <div className="card-body">
-              <h3 className="h5">Productos sin stock</h3>
+              <h2 className="h5">Productos sin stock</h2>
               <p className="display-6 mb-0">
                 {cargando ? "-" : productosSinStock}
               </p>
@@ -90,20 +90,22 @@ function Dashboard() {
         </div>
       </div>
 
+      <nav aria-label="Áreas del panel" className="d-flex flex-wrap gap-2">
       <Link to="/admin/productos" className="btn btn-success">
         {esAdmin ? "Administrar productos" : "Ver productos"}
       </Link>
 
       {esAdmin && (
-        <Link to="/admin/usuarios" className="btn btn-primary ms-2">
+        <Link to="/admin/usuarios" className="btn btn-primary">
           Administrar usuarios
         </Link>
       )}
 
-      <Link to="/admin/ordenes" className="btn btn-outline-primary ms-2">
+      <Link to="/admin/ordenes" className="btn btn-outline-primary">
         {esAdmin ? "Administrar órdenes" : "Ver órdenes"}
       </Link>
-    </section>
+      </nav>
+    </main>
   );
 }
 

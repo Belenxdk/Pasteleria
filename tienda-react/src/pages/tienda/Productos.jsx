@@ -35,7 +35,7 @@ function Productos({ soloOfertas = false }) {
 
     return (
         <Container as="main" className="py-4">
-            <h2 className="mb-4 text-center">{soloOfertas ? "Ofertas" : "Nuestros Productos"}</h2>
+            <h1 className="h2 mb-4 text-center">{soloOfertas ? "Ofertas" : "Nuestros Productos"}</h1>
 
             {cargando ? (
                 <div className="text-center py-5">

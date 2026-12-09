@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { obtenerSesion } from "../../data/auth.js";
+import { useSesion } from "../../context/SesionContext.jsx";
 import {
   listarProductos,
   crearProducto,
@@ -18,7 +18,7 @@ function textoDeError(e) {
 }
 
 function ProductosAdmin() {
-  const esAdmin = obtenerSesion()?.rol === "ADMIN";
+  const esAdmin = useSesion().usuario?.rol === "ADMIN";
 
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -149,8 +149,8 @@ function ProductosAdmin() {
   }
 
   return (
-    <section className="container py-4">
-      <h2>{esAdmin ? "Administración de productos" : "Productos"}</h2>
+    <main className="container py-4">
+      <h1 className="h2">{esAdmin ? "Administración de productos" : "Productos"}</h1>
       <p>Productos registrados: {productos.length}</p>
 
       {mensaje && (
@@ -167,7 +167,7 @@ function ProductosAdmin() {
 
       {esAdmin && (
         <form onSubmit={manejarGuardar} className="card card-body mb-4">
-          <h3>{editando !== null ? "Editar producto" : "Agregar producto"}</h3>
+          <h2 className="h3">{editando !== null ? "Editar producto" : "Agregar producto"}</h2>
 
           <div className="row g-3">
             <div className="col-md-6">
@@ -279,8 +279,9 @@ function ProductosAdmin() {
       {cargando ? (
         <p className="text-center">Cargando productos…</p>
       ) : (
-        <div className="table-responsive">
+        <div className="table-responsive" role="region" aria-label="Tabla de productos" tabIndex={0}>
           <table className="table table-striped table-bordered align-middle">
+            <caption className="visually-hidden">Productos registrados</caption>
             <thead className="table-dark">
               <tr>
                 <th scope="col">Imagen</th>
@@ -355,7 +356,7 @@ function ProductosAdmin() {
           </table>
         </div>
       )}
-    </section>
+    </main>
   );
 }
 

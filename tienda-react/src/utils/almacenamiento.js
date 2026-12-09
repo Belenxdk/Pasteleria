@@ -1,5 +1,13 @@
 const CLAVE = 'carrito-mil-sabores'
 
+export function limpiarUsuariosAnteriores() {
+  try {
+    localStorage.removeItem('milsabores_usuarios')
+  } catch {
+    // El navegador puede bloquear el almacenamiento.
+  }
+}
+
 export function leerCarrito() {
   try {
     const guardado = localStorage.getItem(CLAVE)
@@ -13,6 +21,6 @@ export function guardarCarrito(carrito) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(carrito))
   } catch {
-    // si el navegador bloquea el almacenamiento, el carrito sigue funcionando en memoria
+    // El carrito sigue funcionando en memoria.
   }
 }
