@@ -1,61 +1,22 @@
-# Pastelería Mil Sabores - Frontend
+# Frontend · Pastelería Mil Sabores
 
-Frontend en React 19 y Vite 8 para la Evaluación Parcial 3 de DSY1104.
-La tienda consume la API Spring Boot que está en la carpeta `pasteleria-api` del mismo repositorio.
+React, Vite, React Bootstrap y React Router. Se conecta a la API Spring Boot incluida en el repositorio.
 
-## Requisitos
+## Desarrollo
 
-- Node.js (recomendado: 22 o superior)
-- Backend encendido y conectado a MySQL o MariaDB
+1. Inicia el backend o usa `../Iniciar-Pasteleria.ps1 -Demo` desde PowerShell.
+2. Ejecuta `npm ci` en esta carpeta.
+3. Ejecuta `npm run dev` y abre `http://localhost:5173`.
 
-## Iniciar
-
-1. Abrir una terminal en `tienda-react`.
-2. Instalar dependencias: `npm ci`.
-3. Si el backend está en el puerto 8080, usar el valor de `VITE_API_URL` que trae `.env.development`.
-4. Si el backend está en el puerto 8081, crear un archivo `.env.local` con esta línea:
-
-   ```env
-   VITE_API_URL=http://localhost:8081/api/v1
-   ```
-
-5. Ejecutar `npm run dev` y abrir `http://localhost:5173`.
-
-`npm run build` compila el frontend. En despliegues se debe configurar la URL de la API o un proxy para `/api/v1`; el modo producción no incluye por sí solo un servidor backend.
-
-## Cuentas de demostración
-
-| Rol | Correo | Contraseña |
-|---|---|---|
-| ADMIN | admin@milsabores.cl | Admin123 |
-| VENDEDOR | vendedor@milsabores.cl | Vendedor123 |
-| CLIENTE | cliente@milsabores.cl | Cliente123 |
-
-Son cuentas de prueba creadas por el backend.
+`.env.development` apunta a `http://localhost:8081/api/v1`. Define `VITE_API_URL` en `.env.local` si tu API usa otro puerto. `npm run build` genera el sitio en `dist/`. La configuración de producción apunta a `/api/v1` en el mismo origen.
 
 ## Funciones
 
-- Catálogo y carrito de compra.
-- Registro e inicio de sesión conectados al backend, con JWT guardado en `sessionStorage`.
-- Checkout que registra una orden en la API.
-- Panel de administración con permisos según rol.
-- CRUD de productos desde la API.
-- CRUD de usuarios desde la API, solo para ADMIN.
-- Consulta de órdenes según permisos.
-
-La API tiene que estar encendida para registrar cuentas, iniciar sesión y trabajar con los datos reales.
+El catálogo y el carrito mantienen la identidad visual original. El checkout cotiza con la API, pide la dirección y simula un pago aprobado o rechazado. Mis compras permite a cada cliente consultar su historial. El ingreso obtiene la identidad y el rol actual con `GET /auth/me`. El vendedor puede consultar productos y órdenes. El administrador gestiona usuarios, catálogo y estados de las órdenes. El registro incorpora la fecha de nacimiento y presenta los errores del servidor por campo.
 
 ## Pruebas
 
-```powershell
-npm run build
-npm test
-```
-
-El comando `npm test` usa Karma y ChromeHeadless. Si la prueba no encuentra Chrome en Windows, se puede definir `CHROME_BIN` con la ubicación de Chrome o Edge.
-
-Las pruebas del archivo `src/tests/sistema.spec.js` incluyen casos antiguos de lógica local como pruebas unitarias aisladas. Las pruebas nuevas del login, registro y servicio de usuarios simulan respuestas HTTP (mocks), por lo que **no reemplazan** las pruebas manuales con Spring Boot y MySQL.
-
-## Backend
-
-Consultar `../pasteleria-api/README.MD`. El backend necesita Java 21, MySQL/MariaDB y la variable `JWT_SECRET`.
+- `npm test` ejecuta Jasmine, Karma y Testing Library. Para especificar Chrome o Edge, usa `CHROME_BIN`.
+- `npm run informe:cobertura` genera el informe HTML a partir del resultado de Istanbul.
+- `npm run test:e2e` ejecuta Playwright contra Vite y el JAR de la API en H2. Compila primero el backend con `mvnw.cmd -B package` e instala Chromium con `npx playwright install chromium`.
+- El [informe de correcciones](../INFORME_CORRECCIONES_EFT.md) contiene resultados y evidencias de la sesión de verificación.
