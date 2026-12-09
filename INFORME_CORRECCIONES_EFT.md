@@ -37,6 +37,7 @@ El listado por archivo se obtiene con `git diff --name-status 4cdf26a..HEAD`. La
 | `npm.cmd run test:e2e` | 11 pruebas Playwright en Chromium superadas contra Vite, Spring Boot y H2. |
 | `npm.cmd run build` y `npm.cmd run lint` | Build y lint ejecutados. Lint devuelve avisos de hooks y recarga rápida. |
 | `npm.cmd audit --omit=dev` | 0 avisos de seguridad para dependencias de producción en la consulta realizada. |
+| Script de Windows | Se comprobó en modo demo con dos puertos alternativos. La tienda y Swagger respondieron y el script cerró ambos servicios al salir. |
 | MariaDB XAMPP 10.4.32 | Instancia de XAMPP aislada. Se comprobó la migración de un esquema de órdenes EP3 de prueba, el histórico, ambos pagos, el reintento, el stock, el historial y la transición mediante el conector real. |
 
 Los casos HTTP incluyen aprobación, rechazo, dirección obligatoria, precio y comprador manipulados, reintento, stock insuficiente, carrera por la última unidad, registro, RUN, nacimiento, firma JWT, expiración, rol actual, aislamiento de historial y transiciones. Jasmine cubre autenticación, pagos, carrito, validación y panel. Playwright verificó 360, 390, 768, 1024, 1440 y 1920 px, comprueba un `main` y un `h1` e inspecciona desborde horizontal y errores de JavaScript en las vistas recorridas. `docs/evidencias/` contiene siete capturas reales con usuarios y datos de una base aislada.
@@ -62,4 +63,6 @@ La demo levanta la API real con H2 y genera credenciales de un solo arranque. Ab
 
 ## Git y entrega
 
-La rama local se creó desde `4cdf26a`, que contiene las integraciones de EP3 y las correcciones posteriores. Se conservaron las referencias existentes. Los cambios están organizados en commits de backend, componentes y pruebas de frontend, y documentación. `main` es la base de revisión.
+La rama `edu-correcciones-eft` se creó desde `4cdf26a`, que contiene las integraciones de EP3 y las correcciones posteriores. Se conservó el historial y se publicaron los commits de backend (`1d5b9bd` y `53e7bf2`), frontend (`8b4edca`) y documentación (`fc3305e`, más el cierre de entrega).
+
+El [pull request en borrador #16](https://github.com/Belenxdk/Pasteleria/pull/16) usa `main` como base. El ZIP se genera desde el commit final con `git archive`. Los archivos de dependencias, compilación, sesiones y pruebas temporales quedan fuera del árbol versionado.

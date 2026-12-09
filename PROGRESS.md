@@ -8,4 +8,6 @@
 - [x] JUnit y Jasmine completados. Playwright ejecutó las seis resoluciones, los roles, cambios de sesión y compra mediante Swagger.
 - [x] Recuperado el formato de ERS, anexos y manual para los documentos EFT. Guía individual preparada en Markdown y HTML.
 - [x] Confirmada la compatibilidad del bloqueo y la migración sobre MariaDB aislada. Capturas finales generadas, con un descuento de catálogo comprobado en Playwright.
-- [ ] Publicación, pull request y ZIP reproducible.
+- [x] Script de Windows verificado de punta a punta. Rama publicada y [PR #16 en borrador](https://github.com/Belenxdk/Pasteleria/pull/16).
+- [x] Entrega preparada para exportar desde el commit final con `git archive --format=zip --output=Pasteleria_Mil_Sabores_EFT.zip HEAD`.
+- [ ] Incorporar las promociones especiales cuando esté disponible el enunciado oficial con porcentajes, vigencia y acumulación.
