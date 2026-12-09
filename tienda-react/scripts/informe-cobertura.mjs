@@ -1,13 +1,42 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
-const cobertura = JSON.parse(readFileSync('coverage/coverage-summary.json','utf8'))
-if (!cobertura.total) throw new Error('No se encontró cobertura total; ejecuta npm test primero.')
-const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-let commit = 'No disponible'
-try { commit = execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8'}).trim() } catch {}
-const metricas = [['statements','Sentencias'],['branches','Ramas'],['functions','Funciones'],['lines','Líneas']]
-const filas = metricas.map(([k,n]) => {const m=cobertura.total[k];return `<tr><td>${n}</td><td>${escape(m.covered)} / ${escape(m.total)}</td><td>${escape(m.pct)} %</td></tr>`}).join('')
-const archivos = Object.entries(cobertura).filter(([k])=>k!=='total').map(([k,m])=>`<tr><td>${escape(k.replaceAll('\\','/').split('/src/').pop())}</td><td>${escape(m.lines.pct)} %</td><td>${escape(m.branches.pct)} %</td></tr>`).join('')
-mkdirSync('docs',{recursive:true})
-writeFileSync('docs/Informe_cobertura_actualizado.html',`<!doctype html><html lang="es"><meta charset="utf-8"><title>Informe de cobertura - Mil Sabores</title><style>body{font:15px system-ui;max-width:850px;margin:40px auto;padding:16px;color:#263342}h1,h2{color:#24496a}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{padding:8px;border:1px solid #c8d3dd;text-align:left;overflow-wrap:anywhere}th{background:#e9f0f6}@media print{body{margin:0}tr{break-inside:avoid}}</style><h1>Informe de cobertura de testing</h1><p>Pastelería Mil Sabores · DSY1104 Desarrollo Fullstack II<br>Belén Conalef y Eduardo Aguirre<br>Fecha de generación: ${escape(new Date().toISOString())}<br>Commit base: ${escape(commit)} (puede incluir cambios sin commit)</p><h2>Objetivo y metodología</h2><p>Verificar lógica, servicios y componentes React mediante Jasmine, Karma y Testing Library. Los tests aíslan API y almacenamiento mediante espías. El informe usa los datos reales producidos por Istanbul; la cobertura corresponde a los archivos instrumentados y cargados, no necesariamente a todo el sistema.</p><h2>Resultados globales</h2><table><tr><th>Métrica</th><th>Cubierto / total</th><th>Cobertura</th></tr>${filas}</table><h2>Cobertura por archivo</h2><table><tr><th>Archivo</th><th>Líneas</th><th>Ramas</th></tr>${archivos}</table><h2>Alcance y limitaciones</h2><p>Las pruebas visuales de Playwright se ejecutan por separado. Adjuntar el registro de terminal de npm test para acreditar cantidad de pruebas y resultado, y el resultado de npm run test:e2e para acreditar diseño responsivo. Una cobertura alta no garantiza ausencia de errores.</p><h2>Conclusión</h2><p>La cobertura global de líneas medida es ${escape(cobertura.total.lines.pct)} %. Revisar los archivos y ramas de menor cobertura para priorizar nuevas pruebas.</p></html>`)
-console.log('Generado docs/Informe_cobertura_actualizado.html. Abrir en navegador e imprimir como PDF.')
+import { readFileSync, writeFileSync } from 'node:fs'
+
+const cobertura = JSON.parse(readFileSync('coverage/coverage-summary.json', 'utf8'))
+if (!cobertura.total) throw new Error('Ejecuta npm test antes de generar el informe.')
+
+const escape = valor => String(valor).replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]))
+const metricas = [['statements', 'Sentencias'], ['branches', 'Ramas'], ['functions', 'Funciones'], ['lines', 'Líneas']]
+const filas = metricas.map(([clave, nombre]) => {
+  const m = cobertura.total[clave]
+  return `<tr><th scope="row">${nombre}</th><td>${m.covered} / ${m.total}</td><td>${m.pct} %</td></tr>`
+}).join('')
+const archivos = Object.entries(cobertura).filter(([ruta]) => ruta !== 'total')
+  .map(([ruta, m]) => [ruta.replaceAll('\\', '/').split('/src/').at(-1), m])
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([ruta, m]) => `<tr><th scope="row">${escape(ruta)}</th><td>${m.lines.pct} %</td><td>${m.branches.pct} %</td></tr>`)
+  .join('')
+
+writeFileSync('docs/Informe_cobertura_actualizado.html', `<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de cobertura EFT · Mil Sabores</title>
+<style>
+body{font:15px system-ui;max-width:850px;margin:3rem auto;padding:0 1rem;color:#263342}
+h1,h2{color:#24496a}table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{padding:8px;border:1px solid #c8d3dd;text-align:left;overflow-wrap:anywhere}
+thead{background:#e9f0f6}@media print{body{margin:0}tr{break-inside:avoid}}
+</style>
+<main>
+<h1>Informe de cobertura del frontend · EFT</h1>
+<p>Pastelería Mil Sabores · DSY1104 Desarrollo Fullstack II<br>Eduardo Aguirre Flores y Belén Conalef</p>
+<p>Fecha de generación ${escape(new Date().toISOString().slice(0, 10))}</p>
+<h2>Alcance</h2>
+<p>Istanbul instrumenta el punto de entrada de React y sus dependencias, incluidas páginas, componentes, contextos, servicios y utilidades. Jasmine y Karma ejecutan los casos unitarios y de componentes. Playwright verifica la API real por separado.</p>
+<h2>Resultados globales</h2>
+<table><thead><tr><th scope="col">Métrica</th><th scope="col">Cubierto / total</th><th scope="col">Cobertura</th></tr></thead><tbody>${filas}</tbody></table>
+<h2>Cobertura por archivo</h2>
+<table><thead><tr><th scope="col">Archivo</th><th scope="col">Líneas</th><th scope="col">Ramas</th></tr></thead><tbody>${archivos}</tbody></table>
+</main></html>
+`)
+console.log('Generado docs/Informe_cobertura_actualizado.html desde el resumen de Istanbul.')

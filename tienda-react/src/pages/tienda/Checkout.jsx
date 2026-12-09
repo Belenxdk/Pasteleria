@@ -1,110 +1,128 @@
-import { useCarrito } from '../../context/CartContext.jsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Alert, Button, Container, Form, Table } from 'react-bootstrap'
-import { obtenerSesion } from '../../data/auth.js'
-import { enviarOrden } from '../../servicios/ordenes.js'
+import { Alert, Button, Container, Form } from 'react-bootstrap'
+import { useCarrito } from '../../context/CartContext.jsx'
+import { useSesion } from '../../context/SesionContext.jsx'
+import { cotizarOrden, enviarOrden, recuperarIntento } from '../../servicios/ordenes.js'
 import { mensajeDeError } from '../../servicios/errores.js'
 import { armarItemsOrden } from '../../utils/carrito.js'
-import { formatearPrecio } from '../../utils/formato.js'
+import { cerrarIntento, guardarIntento, leerIntento } from '../../utils/intentoCompra.js'
+import { DesgloseOrden } from '../../components/DetalleOrden.jsx'
 
-function Checkout() {
-    const { carrito, total, vaciarCarrito: onVaciar } = useCarrito()
-    const navigate = useNavigate()
-    const sesion = obtenerSesion()
-    const [direccion, setDireccion] = useState('')
-    const [enviando, setEnviando] = useState(false)
+export default function Checkout() {
+  const { carrito, vaciarCarrito } = useCarrito()
+  const { usuario } = useSesion()
+  const navegar = useNavigate()
+  const [direccion, setDireccion] = useState('')
+  const [pagoSimulado, setPagoSimulado] = useState('APROBADO')
+  const [cotizacion, setCotizacion] = useState(null)
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(true)
+  const [enviando, setEnviando] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const ocupado = useRef(false)
+  const itemsSolicitud = JSON.stringify(armarItemsOrden(carrito))
 
-    async function confirmarCompra() {
-        setEnviando(true)
-        try {
-            const orden = await enviarOrden({
-                direccion: direccion.trim(),
-                items: armarItemsOrden(carrito),
-            })
-            onVaciar()
-            navigate('/pago-correcto', { state: { orden } })
-        } catch (error) {
-            navigate('/pago-error', { state: { mensaje: mensajeDeError(error) } })
-        } finally {
-            setEnviando(false)
+  function mostrarResultado(orden) {
+    cerrarIntento(usuario.id)
+    if (orden.estadoPago === 'APROBADO') {
+      vaciarCarrito()
+      navegar('/pago-correcto', { state: { orden }, replace: true })
+    } else {
+      navegar('/pago-error', { state: { orden }, replace: true })
+    }
+  }
+
+  useEffect(() => {
+    let vigente = true
+    async function preparar() {
+      setCargando(true)
+      setError('')
+      setCotizacion(null)
+      try {
+        const intento = leerIntento(usuario.id)
+        const anterior = intento ? await recuperarIntento(intento.clave) : null
+        if (!vigente) return
+        if (anterior) {
+          mostrarResultado(anterior)
+          return
         }
+        const items = JSON.parse(itemsSolicitud)
+        if (items.length) {
+          const calculada = await cotizarOrden(items)
+          if (vigente) setCotizacion(calculada)
+        }
+      } catch (ex) {
+        if (vigente) setError(mensajeDeError(ex))
+      } finally {
+        if (vigente) setCargando(false)
+      }
     }
+    preparar()
+    return () => { vigente = false }
+  }, [itemsSolicitud, revision, usuario.id])
 
-    if (!sesion) {
-        return (
-            <Container as="main" className="py-4">
-                <Alert variant="warning" className="text-center">
-                    Para comprar necesitas iniciar sesión. <Link to="/login">Iniciar sesión</Link> o{' '}
-                    <Link to="/registro">crear una cuenta</Link>.
-                </Alert>
-            </Container>
-        )
+  async function confirmar(evento) {
+    evento.preventDefault()
+    if (ocupado.current || !cotizacion || !direccion.trim()) return
+    ocupado.current = true
+    setEnviando(true)
+    setError('')
+    try {
+      const intento = leerIntento(usuario.id)
+      const anterior = intento ? await recuperarIntento(intento.clave) : null
+      if (anterior) {
+        mostrarResultado(anterior)
+        return
+      }
+
+      const pedido = { direccion: direccion.trim(), items: JSON.parse(itemsSolicitud),
+        pagoSimulado, totalEsperado: cotizacion.total }
+      const claveSolicitud = await guardarIntento(usuario.id, pedido)
+      mostrarResultado(await enviarOrden({ ...pedido, claveSolicitud }))
+    } catch (ex) {
+      const datos = ex.response?.data
+      setError(datos?.campos?.direccion || mensajeDeError(ex))
+    } finally {
+      ocupado.current = false
+      setEnviando(false)
     }
+  }
 
-    if (carrito.length === 0) {
-        return (
-            <Container as="main" className="py-4">
-                <Alert variant="info" className="text-center">
-                    Tu carrito está vacío. <Link to="/productos">Ver productos</Link>
-                </Alert>
-            </Container>
-        )
-    }
-
-    return (
-        <Container as="main" className="py-4">
-            <h2 className="text-center mb-4">Confirmar compra</h2>
-            <p className="text-center">Comprador: {sesion.nombre} ({sesion.email})</p>
-
-            <Table responsive className="bg-white">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Cantidad</th>
-                        <th>Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {carrito.map((item) => (
-                        <tr key={item.id}>
-                            <td>{item.nombre}</td>
-                            <td>{item.cantidad}</td>
-                            <td>{formatearPrecio(item.precio * item.cantidad)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colSpan={2}>Total</th>
-                        <th>{formatearPrecio(total)}</th>
-                    </tr>
-                </tfoot>
-            </Table>
-
-            <Form.Group className="mb-3" controlId="direccion-entrega">
-                <Form.Label>Dirección de entrega</Form.Label>
-                <Form.Control
-                    type="text"
-                    value={direccion}
-                    onChange={(e) => setDireccion(e.target.value)}
-                    placeholder="Calle, número y comuna"
-                    maxLength={150}
-                />
-            </Form.Group>
-
-            <div className="d-flex flex-wrap justify-content-center gap-2">
-                <Button as={Link} to="/carrito" className="btn-agregar">Volver al carrito</Button>
-                <Button
-                    className="btn-primario"
-                    onClick={confirmarCompra}
-                    disabled={enviando || direccion.trim() === ''}
-                >
-                    {enviando ? 'Enviando…' : 'Confirmar compra'}
-                </Button>
-            </div>
-        </Container>
-    )
+  return (
+    <Container as="main" className="py-4">
+      <h1 className="h2 text-center mb-4">Confirmar compra</h1>
+      {cargando && <p role="status">Consultando los precios y el stock de la tienda…</p>}
+      {error && <Alert variant="danger" role="alert">{error}
+        <Button type="button" variant="outline-danger" size="sm" className="ms-2"
+          disabled={enviando} onClick={() => setRevision(n => n + 1)}>Actualizar cotización</Button>
+      </Alert>}
+      {!cargando && !error && carrito.length === 0 &&
+        <Alert variant="info">Tu carrito está vacío. <Link to="/productos">Ver productos</Link></Alert>}
+      {cotizacion && <>
+        <DesgloseOrden orden={cotizacion} />
+        <Form onSubmit={confirmar}>
+          <Form.Group className="mb-3" controlId="direccion-entrega">
+            <Form.Label>Dirección de entrega</Form.Label>
+            <Form.Control type="text" value={direccion} onChange={e => setDireccion(e.target.value)}
+              placeholder="Calle, número y comuna" maxLength={150} autoComplete="street-address" required />
+          </Form.Group>
+          <Form.Group className="mb-3" controlId="pago-simulado">
+            <Form.Label>Resultado del pago simulado</Form.Label>
+            <Form.Select value={pagoSimulado} onChange={e => setPagoSimulado(e.target.value)} aria-describedby="ayuda-pago">
+              <option value="APROBADO">Aprobar pago</option>
+              <option value="RECHAZADO">Rechazar pago</option>
+            </Form.Select>
+            <Form.Text id="ayuda-pago">Simulación académica. No ingreses datos bancarios.</Form.Text>
+          </Form.Group>
+          <div className="d-flex flex-wrap justify-content-center gap-2">
+            <Button as={Link} to="/carrito" className="btn-agregar">Volver al carrito</Button>
+            <Button type="submit" className="btn-primario" disabled={enviando || !direccion.trim()}>
+              {enviando ? 'Procesando…' : 'Confirmar compra'}
+            </Button>
+          </div>
+        </Form>
+      </>}
+    </Container>
+  )
 }
-
-export default Checkout

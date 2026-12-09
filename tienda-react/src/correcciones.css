@@ -4,9 +4,20 @@
 #root > *, img, svg, iframe, .form-control, .form-select { max-width: 100%; }
 .card-body, .pie, main, .item-carrito, .encabezado { overflow-wrap: anywhere; }
 .table-responsive { width: 100%; overflow-x: auto; }
+.desglose-orden :is(th, td):not(:first-child) { overflow-wrap: normal; }
+.desglose-orden td { white-space: nowrap; }
+@media (max-width: 575px) {
+  .desglose-orden { font-size: .875rem; }
+  .desglose-orden > :not(caption) > * > * { padding: .375rem; }
+}
 .item-carrito .btn-group { max-width: 100%; }
 .item-carrito .btn-group .btn { padding: .35rem .55rem; }
 .detalle-imagen { width: 100%; max-height: 500px; object-fit: contain; border-radius: 12px; background: white; }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #795621;
+  outline-offset: 3px;
+}
+
 .blog-articulo { max-width: 780px; margin-inline: auto; }
 .blog-articulo h2 { font-size: 1.5rem; margin-top: 1.5rem; }
 @media (max-width: 1199.98px) {

@@ -1,21 +1,13 @@
 import { useCarrito } from '../context/CartContext.jsx';
-import { useState, useEffect } from "react";
+import { useSesion } from "../context/SesionContext.jsx";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { Navbar, Nav, Container, Button } from "react-bootstrap";
-import { obtenerSesion, cerrarSesion } from "../data/auth.js";
+import { cerrarSesion } from "../data/auth.js";
 
 function Encabezado() {
     const { cantidad } = useCarrito();
-    const [sesion, setSesion] = useState(() => obtenerSesion());
+    const { usuario: sesion } = useSesion();
     const navegar = useNavigate();
-
-    useEffect(() => {
-        function actualizar() {
-            setSesion(obtenerSesion());
-        }
-        window.addEventListener("sesion-cambiada", actualizar);
-        return () => window.removeEventListener("sesion-cambiada", actualizar);
-    }, []);
 
     const puedeAdministrar = sesion?.rol === "ADMIN" || sesion?.rol === "VENDEDOR";
 
@@ -25,12 +17,12 @@ function Encabezado() {
     }
 
     return (
-        <Navbar bg="white" expand="xl" sticky="top" className="encabezado shadow-sm" collapseOnSelect>
+        <Navbar as="nav" aria-label="Navegación principal" bg="white" expand="xl" sticky="top" className="encabezado shadow-sm" collapseOnSelect>
             <Container fluid className="px-4">
                 <Navbar.Brand as={Link} to="/" className="logo">
                     Pastelería <span>Mil Sabores</span>
                 </Navbar.Brand>
-                <Navbar.Toggle aria-controls="menu-principal" />
+                <Navbar.Toggle aria-controls="menu-principal" label="Abrir o cerrar menú" />
                 <Navbar.Collapse id="menu-principal">
                     <Nav className="mx-auto gap-lg-3">
                         <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>
@@ -45,7 +37,8 @@ function Encabezado() {
                     </Nav>
                     {sesion ? (
                         <>
-                            <span className="me-3">Hola, {sesion.nombre}</span>
+                            {sesion.rol !== "VENDEDOR" && <Nav.Link as={NavLink} to="/mis-compras" className="me-3">Mis compras</Nav.Link>}
+                            <span className="me-3 text-break">Hola, {sesion.nombre}</span>
                             <Button variant="outline-dark" className="btn-login me-3" onClick={salir}>
                                 Cerrar sesión
                             </Button>
@@ -58,7 +51,7 @@ function Encabezado() {
                             </Button>
                         </>
                     )}
-                    <Button as={Link} to="/carrito" variant="link" className="carrito">
+                    <Button as={Link} to="/carrito" variant="link" className="carrito" aria-label={`Carrito, ${cantidad} productos`}>
                         🛒 {cantidad}
                     </Button>
                 </Navbar.Collapse>

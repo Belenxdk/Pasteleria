@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { obtenerSesion } from "../../data/auth.js";
+import { verificarSesion } from "../../data/auth.js";
+import { useSesion } from "../../context/SesionContext.jsx";
 import {
   listarUsuarios,
   crearUsuario,
@@ -8,7 +9,7 @@ import {
   eliminarUsuario,
 } from "../../servicios/usuarios.js";
 import { mensajeDeError } from "../../servicios/errores.js";
-import { validarRun } from "../../data/usuarios.js";
+import { hoyLocal, validarRun } from "../../utils/registro.js";
 
 const formularioVacio = {
   run: "",
@@ -16,6 +17,7 @@ const formularioVacio = {
   apellidos: "",
   direccion: "",
   email: "",
+  fechaNacimiento: "",
   password: "",
   rol: "CLIENTE",
 };
@@ -44,7 +46,7 @@ function UsuariosAdmin() {
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
 
-  const emailActual = obtenerSesion()?.email;
+  const usuarioActual = useSesion().usuario?.id;
 
   useEffect(() => {
     let activo = true;
@@ -89,6 +91,7 @@ function UsuariosAdmin() {
       apellidos: usuario.apellidos ?? "",
       direccion: usuario.direccion ?? "",
       email: usuario.email,
+      fechaNacimiento: usuario.fechaNacimiento ?? "",
       password: "",
       rol: usuario.rol,
     });
@@ -132,6 +135,7 @@ function UsuariosAdmin() {
       ...(formulario.apellidos.trim() ? { apellidos: formulario.apellidos.trim() } : {}),
       ...(formulario.direccion.trim() ? { direccion: formulario.direccion.trim() } : {}),
     };
+    if (formulario.fechaNacimiento) datos.fechaNacimiento = formulario.fechaNacimiento;
     // Al editar, no enviamos la contraseña si se deja vacía.
     if (password) datos.password = password;
 
@@ -141,6 +145,7 @@ function UsuariosAdmin() {
         await crearUsuario(datos);
       } else {
         await actualizarUsuario(idEditando, datos);
+        if (idEditando === usuarioActual) await verificarSesion();
       }
       await recargar();
       setMensaje(idEditando === null
@@ -155,7 +160,7 @@ function UsuariosAdmin() {
   }
 
   async function manejarEliminar(usuario) {
-    if (usuario.email.toLowerCase() === emailActual?.toLowerCase()) {
+    if (usuario.id === usuarioActual) {
       setError("No puedes eliminar tu propia cuenta.");
       return;
     }
@@ -177,10 +182,10 @@ function UsuariosAdmin() {
   }
 
   return (
-    <section className="container py-4">
+    <main className="container py-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <h2>Administración de usuarios</h2>
+          <h1 className="h2">Administración de usuarios</h1>
           <p className="mb-0">Usuarios registrados: {usuarios.length}</p>
         </div>
         <Link to="/admin" className="btn btn-outline-secondary">Volver al panel</Link>
@@ -190,7 +195,7 @@ function UsuariosAdmin() {
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       <form className="card card-body mb-4" onSubmit={manejarGuardar}>
-        <h3>{idEditando === null ? "Crear usuario" : "Editar usuario"}</h3>
+        <h2 className="h3">{idEditando === null ? "Crear usuario" : "Editar usuario"}</h2>
         {idEditando !== null && (
           <p className="text-muted">Deja la contraseña vacía para conservar la actual.</p>
         )}
@@ -214,12 +219,17 @@ function UsuariosAdmin() {
           <div className="col-12 col-md-6">
             <label className="form-label" htmlFor="usuario-nombre">Nombre</label>
             <input id="usuario-nombre" name="nombre" className="form-control"
-              value={formulario.nombre} onChange={manejarCambio} maxLength={100} required />
+              value={formulario.nombre} onChange={manejarCambio} maxLength={50} required />
           </div>
           <div className="col-12 col-md-6">
             <label className="form-label" htmlFor="usuario-email">Correo electrónico</label>
             <input id="usuario-email" name="email" className="form-control" type="email"
               value={formulario.email} onChange={manejarCambio} maxLength={100} required />
+          </div>
+          <div className="col-12 col-md-6">
+            <label className="form-label" htmlFor="usuario-nacimiento">Fecha de nacimiento</label>
+            <input id="usuario-nacimiento" name="fechaNacimiento" className="form-control" type="date"
+              value={formulario.fechaNacimiento} onChange={manejarCambio} max={hoyLocal()} required={idEditando === null} />
           </div>
           <div className="col-12 col-md-6">
             <label className="form-label" htmlFor="usuario-password">Contraseña</label>
@@ -252,11 +262,12 @@ function UsuariosAdmin() {
       </form>
 
       {cargando ? <p>Cargando usuarios...</p> : (
-        <div className="table-responsive">
+        <div className="table-responsive" role="region" aria-label="Tabla de usuarios" tabIndex={0}>
           <table className="table table-striped table-bordered align-middle">
+            <caption className="visually-hidden">Usuarios registrados</caption>
             <thead className="table-dark">
               <tr>
-                <th>ID</th><th>RUN</th><th>Nombre</th><th>Apellidos</th><th>Correo</th><th>Dirección</th><th>Rol</th><th>Acciones</th>
+                <th scope="col">ID</th><th scope="col">RUN</th><th scope="col">Nombre</th><th scope="col">Apellidos</th><th scope="col">Correo</th><th scope="col">Dirección</th><th scope="col">Rol</th><th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -275,7 +286,7 @@ function UsuariosAdmin() {
                         onClick={() => manejarEditar(usuario)}>Editar</button>
                       <button type="button" className="btn btn-danger btn-sm"
                         onClick={() => manejarEliminar(usuario)}
-                        disabled={eliminando !== null || usuario.rol === "ADMIN" || usuario.email.toLowerCase() === emailActual?.toLowerCase()}>
+                        disabled={eliminando !== null || usuario.rol === "ADMIN" || usuario.id === usuarioActual}>
                         {eliminando === usuario.id ? "Eliminando..." : "Eliminar"}
                       </button>
                     </div>
@@ -289,7 +300,7 @@ function UsuariosAdmin() {
           </table>
         </div>
       )}
-    </section>
+    </main>
   );
 }
 

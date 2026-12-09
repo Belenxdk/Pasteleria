@@ -1,68 +1,84 @@
-import api from "../servicios/api.js";
-import { mensajeDeError } from "../servicios/errores.js";
+import api from '../servicios/api.js'
+import { mensajeDeError } from '../servicios/errores.js'
+import { guardarToken, obtenerToken } from './token.js'
 
-const CLAVE_SESION = "milsabores_sesion";
+let sesion = { estado: obtenerToken() ? 'verificando' : 'anonima', usuario: null }
+let consulta = null
+const suscriptores = new Set()
 
-function guardarSesion(datos) {
-  const sesion = {
-    id: datos.email,
-    token: datos.token,
-    nombre: datos.nombre,
-    email: datos.email,
-    rol: datos.rol,
-  };
-
-  sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
-  window.dispatchEvent(new Event("sesion-cambiada"));
-  return sesion;
+function publicar(estado, usuario = null) {
+  sesion = { estado, usuario }
+  suscriptores.forEach(avisar => avisar())
 }
 
-export async function iniciarSesion(email, password) {
-  const correo = email.trim().toLowerCase();
-
-  if (!correo || !password) {
-    throw new Error("Completa el correo y la contraseña.");
-  }
-
-  try {
-    const respuesta = await api.post("/auth/login", { email: correo, password });
-    return guardarSesion(respuesta.data);
-  } catch (error) {
-    if (error.response?.status === 401) {
-      throw new Error("Correo o contraseña incorrectos.");
-    }
-    throw new Error(mensajeDeError(error));
-  }
-}
-
-// El registro crea un CLIENTE en la base de datos y devuelve una sesión JWT.
-export async function registrarse(nombre, email, password, camposExtra = {}) {
-  const nombreLimpio = nombre.trim();
-  const correo = email.trim().toLowerCase();
-
-  if (!nombreLimpio || !correo || password.length < 6) {
-    throw new Error("Completa los datos y usa una contraseña de al menos 6 caracteres.");
-  }
-
-  try {
-    const respuesta = await api.post("/auth/registro", {
-      nombre: nombreLimpio,
-      email: correo,
-      password,
-      ...camposExtra,
-    });
-    return guardarSesion(respuesta.data);
-  } catch (error) {
-    throw new Error(mensajeDeError(error));
-  }
+export function suscribirSesion(avisar) {
+  suscriptores.add(avisar)
+  return () => suscriptores.delete(avisar)
 }
 
 export function obtenerSesion() {
-  const guardada = sessionStorage.getItem(CLAVE_SESION);
-  return guardada ? JSON.parse(guardada) : null;
+  return sesion
+}
+
+export function verificarSesion() {
+  const token = obtenerToken()
+  if (!token) return Promise.resolve(null)
+  if (consulta?.token === token) return consulta.promesa
+
+  const promesa = api.get('/auth/me').then(({ data }) => {
+    if (token !== obtenerToken()) return null
+    publicar('activa', data)
+    return data
+  }).catch(error => {
+    if (token === obtenerToken()) {
+      if (error.response?.status === 401) {
+        guardarToken(null)
+        publicar('invalida')
+      } else {
+        publicar('error')
+      }
+    }
+    return null
+  }).finally(() => {
+    if (consulta?.promesa === promesa) consulta = null
+  })
+
+  consulta = { token, promesa }
+  return promesa
+}
+
+async function autenticar(ruta, datos) {
+  try {
+    const { data } = await api.post(ruta, datos)
+    guardarToken(data.token)
+    publicar('verificando')
+    const usuario = await verificarSesion()
+    if (!usuario) throw new Error('No se pudo verificar la sesión. Intenta nuevamente.')
+    return usuario
+  } catch (error) {
+    if (ruta === '/auth/login' && error.response?.status === 401) {
+      throw new Error('Correo o contraseña incorrectos.')
+    }
+    if (!error.response && !error.isAxiosError) throw error
+    throw Object.assign(new Error(mensajeDeError(error)), { campos: error.response?.data?.campos })
+  }
+}
+
+export function iniciarSesion(email, password) {
+  return autenticar('/auth/login', { email: email.trim().toLowerCase(), password })
+}
+
+export function registrarse({ nombre, email, password, run, apellidos, direccion, fechaNacimiento }) {
+  return autenticar('/auth/registro', {
+    nombre: nombre.trim(), email: email.trim().toLowerCase(), password,
+    run: run.trim().toUpperCase(), apellidos: apellidos.trim(), direccion: direccion.trim(), fechaNacimiento,
+  })
 }
 
 export function cerrarSesion() {
-  sessionStorage.removeItem(CLAVE_SESION);
-  window.dispatchEvent(new Event("sesion-cambiada"));
+  guardarToken(null)
+  publicar('anonima')
 }
+
+window.addEventListener('sesion-invalida', () => publicar('invalida'))
+window.addEventListener('permisos-rechazados', () => verificarSesion())

@@ -9,6 +9,8 @@ import BlogDetalle from './pages/tienda/BlogDetalle.jsx'
 import Nosotros from './pages/tienda/Nosotros.jsx'
 import Carrito from './pages/tienda/Carrito.jsx'
 import Checkout from './pages/tienda/Checkout.jsx'
+import MisCompras from './pages/tienda/MisCompras.jsx'
+import { SesionProvider } from './context/SesionContext.jsx'
 import PagoCorrecto from './pages/tienda/PagoCorrecto.jsx'
 import PagoError from './pages/tienda/PagoError.jsx'
 import Contacto from './pages/tienda/Contacto.jsx'
@@ -21,7 +23,8 @@ import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx'
 import OrdenesAdmin from './pages/admin/OrdenesAdmin.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 export default function App() {
-  return <CartProvider>
+  const compradores = ['CLIENTE', 'ADMIN']
+  return <SesionProvider><CartProvider>
     <Encabezado />
     <Routes>
       <Route path="/" element={<Home />} />
@@ -32,9 +35,11 @@ export default function App() {
       <Route path="/blog/:id" element={<BlogDetalle />} />
       <Route path="/nosotros" element={<Nosotros />} />
       <Route path="/carrito" element={<Carrito />} />
-      <Route path="/checkout" element={<Checkout />} />
-      <Route path="/pago-correcto" element={<PagoCorrecto />} />
-      <Route path="/pago-error" element={<PagoError />} />
+      <Route path="/checkout" element={<RutaAdmin roles={compradores}><Checkout /></RutaAdmin>} />
+      <Route path="/mis-compras" element={<RutaAdmin roles={compradores}><MisCompras /></RutaAdmin>} />
+      <Route path="/mis-compras/:id" element={<RutaAdmin roles={compradores}><MisCompras /></RutaAdmin>} />
+      <Route path="/pago-correcto" element={<RutaAdmin roles={compradores}><PagoCorrecto /></RutaAdmin>} />
+      <Route path="/pago-error" element={<RutaAdmin roles={compradores}><PagoError /></RutaAdmin>} />
       <Route path="/contacto" element={<Contacto />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
@@ -42,8 +47,8 @@ export default function App() {
       <Route path="/admin/productos" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><ProductosAdmin /></RutaAdmin>} />
       <Route path="/admin/usuarios" element={<RutaAdmin roles={['ADMIN']}><UsuariosAdmin /></RutaAdmin>} />
       <Route path="/admin/ordenes" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><OrdenesAdmin /></RutaAdmin>} />
-      <Route path="*" element={<main className="container py-4"><h2>Página no encontrada</h2><Link to="/">Volver al inicio</Link></main>} />
+      <Route path="*" element={<main className="container py-4"><h1 className="h2">Página no encontrada</h1><Link to="/">Volver al inicio</Link></main>} />
     </Routes>
     <PiePagina />
-  </CartProvider>
+  </CartProvider></SesionProvider>
 }

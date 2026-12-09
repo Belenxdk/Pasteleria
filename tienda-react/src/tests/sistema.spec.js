@@ -1,219 +1,166 @@
-import {
-  listarProductos,
-  obtenerProducto,
-  crearProducto,
-  actualizarProducto,
-  eliminarProducto,
-} from "../data/productos.js";
-import { registrarUsuario, listarUsuarios } from "../data/usuarios.js";
-import { iniciarSesion, registrarse, obtenerSesion, cerrarSesion } from "../data/auth.js";
-import {
-  crearOrden,
-  listarOrdenes,
-  obtenerOrden,
-  actualizarEstadoOrden,
-} from "../data/ordenes.js";
-import {
-  listarUsuarios as listarUsuariosApi,
-  crearUsuario as crearUsuarioApi,
-  actualizarUsuario as actualizarUsuarioApi,
-  eliminarUsuario as eliminarUsuarioApi,
-} from "../servicios/usuarios.js";
-import api from "../servicios/api.js";
+import api from '../servicios/api.js'
+import { iniciarSesion, registrarse, obtenerSesion, cerrarSesion } from '../data/auth.js'
+import { obtenerToken } from '../data/token.js'
+import { limpiarUsuariosAnteriores } from '../utils/almacenamiento.js'
+import { validarRun } from '../utils/registro.js'
+import * as Productos from '../servicios/productos.js'
+import * as Ordenes from '../servicios/ordenes.js'
+import * as Usuarios from '../servicios/usuarios.js'
 
-describe("Pastelería Mil Sabores: lógica y servicios", () => {
-  let cliente;
-  let producto;
-  let datosCliente;
+const perfil = { id: 9, nombre: 'Eva', email: 'eva@gmail.com', rol: 'CLIENTE',
+  venceEn: new Date(Date.now() + 60000).toISOString() }
 
-  beforeEach(() => {
-    // Las pruebas antiguas de datos locales usan almacenamiento simulado.
-    const localFalso = new Map();
-    const sesionFalsa = new Map();
+describe('Sesión y servicios conectados a la API', () => {
+  let adaptador
+  beforeEach(() => { adaptador = api.defaults.adapter; cerrarSesion() })
+  afterEach(() => { api.defaults.adapter = adaptador; cerrarSesion() })
 
-    function seleccionarAlmacenamiento(storage) {
-      return storage === window.localStorage ? localFalso : sesionFalsa;
+  it('verifica el rol en /me y guarda únicamente el token', async () => {
+    sessionStorage.setItem('milsabores_sesion', JSON.stringify({ rol: 'ADMIN' }))
+    const post = spyOn(api, 'post').and.resolveTo({ data: { token: 'jwt-prueba', rol: 'ADMIN' } })
+    const get = spyOn(api, 'get').and.resolveTo({ data: perfil })
+    expect(await iniciarSesion(' EVA@GMAIL.COM ', 'cualquiera')).toEqual(perfil)
+    expect(post).toHaveBeenCalledWith('/auth/login', { email: perfil.email, password: 'cualquiera' })
+    expect(get).toHaveBeenCalledWith('/auth/me')
+    expect(obtenerSesion().usuario.rol).toBe('CLIENTE')
+    expect(sessionStorage.getItem('milsabores_token')).toBe('jwt-prueba')
+    cerrarSesion()
+    sessionStorage.removeItem('milsabores_sesion')
+    expect(obtenerToken()).toBeNull()
+    expect(obtenerSesion().usuario).toBeNull()
+  })
+
+  it('muestra un error comprensible para credenciales incorrectas', async () => {
+    spyOn(api, 'post').and.rejectWith({ response: { status: 401 } })
+    await expectAsync(iniciarSesion(perfil.email, 'incorrecta')).toBeRejectedWithError('Correo o contraseña incorrectos.')
+    expect(obtenerSesion().usuario).toBeNull()
+  })
+
+  it('envía fecha y datos limpios en el registro y excluye el rol', async () => {
+    const post = spyOn(api, 'post').and.resolveTo({ data: { token: 'nuevo' } })
+    spyOn(api, 'get').and.resolveTo({ data: perfil })
+    const datos = { nombre: ' Eva ', apellidos: ' Prueba ', email: ' EVA@GMAIL.COM ',
+      run: '123456785', password: 'cualquiera', direccion: ' Calle 10 ', fechaNacimiento: '1998-03-02', rol: 'ADMIN' }
+    expect(await registrarse(datos)).toEqual(perfil)
+    expect(post).toHaveBeenCalledWith('/auth/registro', {
+      nombre: 'Eva', apellidos: 'Prueba', email: perfil.email, run: datos.run,
+      password: datos.password, direccion: 'Calle 10', fechaNacimiento: '1998-03-02',
+    })
+  })
+
+  it('conserva el detalle de validación enviado por el servidor', async () => {
+    spyOn(api, 'post').and.rejectWith({ response: { status: 400, data: {
+      mensaje: 'Revisa los datos marcados', campos: { run: 'Dígito incorrecto' },
+    } } })
+    try {
+      await registrarse({ nombre: 'Eva', apellidos: 'Prueba', email: perfil.email, password: 'cualquiera',
+        run: '123456784', direccion: 'Calle 10', fechaNacimiento: '1998-03-02' })
+      fail('Se esperaba un error de registro')
+    } catch (error) {
+      expect(error.campos.run).toBe('Dígito incorrecto')
+      expect(error.message).toBe('Revisa los datos marcados')
     }
+  })
 
-    spyOn(Storage.prototype, "getItem").and.callFake(function (clave) {
-      const almacen = seleccionarAlmacenamiento(this);
-      return almacen.has(clave) ? almacen.get(clave) : null;
-    });
+  it('adjunta Bearer a la sesión y la invalida si la API devuelve 401', async () => {
+    const autorizaciones = []
+    api.defaults.adapter = async config => {
+      autorizaciones.push(config.headers.get('Authorization'))
+      if (config.url === '/auth/login') return { data: { token: 'vence' }, config }
+      if (config.url === '/auth/me') return { data: perfil, config }
+      throw { config, response: { status: 401 } }
+    }
+    await iniciarSesion(perfil.email, 'cualquiera')
+    await expectAsync(Ordenes.listarMisCompras()).toBeRejected()
+    expect(autorizaciones).toEqual([undefined, 'Bearer vence', 'Bearer vence'])
+    expect(obtenerSesion().estado).toBe('invalida')
+    expect(obtenerToken()).toBeNull()
+  })
 
-    spyOn(Storage.prototype, "setItem").and.callFake(function (clave, valor) {
-      seleccionarAlmacenamiento(this).set(clave, String(valor));
-    });
+  it('limpia el almacenamiento antiguo sin afectar al carrito', () => {
+    localStorage.setItem('milsabores_usuarios', '[]')
+    localStorage.setItem('carrito-mil-sabores', '[]')
+    limpiarUsuariosAnteriores()
+    expect(localStorage.getItem('milsabores_usuarios')).toBeNull()
+    expect(localStorage.getItem('carrito-mil-sabores')).toBe('[]')
+    localStorage.removeItem('carrito-mil-sabores')
+  })
 
-    spyOn(Storage.prototype, "removeItem").and.callFake(function (clave) {
-      seleccionarAlmacenamiento(this).delete(clave);
-    });
+  it('valida el dígito del RUN y rechaza formatos erróneos', () => {
+    expect(validarRun('123456785')).toBeTrue()
+    expect(validarRun('123456784')).toBeFalse()
+    expect(validarRun('12.345.678-5')).toBeFalse()
+    expect(validarRun()).toBeFalse()
+  })
 
-    datosCliente = {
-      run: "123456785",
-      nombre: "Cliente",
-      apellidos: "Prueba",
-      email: "cliente.prueba@gmail.com",
-      direccion: "Calle de Prueba 123",
-      password: "Demo123",
-      confirmarPassword: "Demo123",
-    };
+  it('usa el CRUD remoto de productos, incluido el precio actualizado', async () => {
+    const get = spyOn(api, 'get').and.resolveTo({ data: { id: 'torta', precio: 12000 } })
+    const post = spyOn(api, 'post').and.resolveTo({ data: { id: 'torta' } })
+    const put = spyOn(api, 'put').and.resolveTo({ data: { precio: 12500 } })
+    const borrar = spyOn(api, 'delete').and.resolveTo({})
+    expect(await Productos.listarProductos()).toEqual({ id: 'torta', precio: 12000 })
+    expect(await Productos.obtenerProducto('torta')).toEqual({ id: 'torta', precio: 12000 })
+    await Productos.crearProducto({ nombre: 'Torta' })
+    expect(await Productos.actualizarProducto('torta', { precio: 12500 })).toEqual({ precio: 12500 })
+    await Productos.eliminarProducto('torta')
+    expect(get).toHaveBeenCalledWith('/productos/torta')
+    expect(post).toHaveBeenCalledWith('/productos', { nombre: 'Torta' })
+    expect(put).toHaveBeenCalledWith('/productos/torta', { precio: 12500 })
+    expect(borrar).toHaveBeenCalledWith('/productos/torta')
+  })
 
-    cliente = registrarUsuario(datosCliente);
-    producto = crearProducto({
-      nombre: "Torta de prueba",
-      descripcion: "Producto ficticio para testing",
-      categoria: "Tortas",
-      precio: 10000,
-      imagen: "/img/productos/tortaChocolate.jpg",
-      stock: 5,
-    });
-  });
+  it('propaga el rechazo del servidor al actualizar precio', async () => {
+    spyOn(api, 'put').and.rejectWith(new Error('Precio inválido'))
+    await expectAsync(Productos.actualizarProducto('torta', { precio: -1000 })).toBeRejectedWithError('Precio inválido')
+  })
 
-  it("01. Crea un producto y permite consultarlo por ID (datos locales)", () => {
-    const guardado = obtenerProducto(producto.id);
-    expect(producto.id).toBeTruthy();
-    expect(guardado.nombre).toBe("Torta de prueba");
-    expect(guardado.precio).toBe(10000);
-  });
+  it('usa el CRUD remoto de usuarios y propaga duplicados', async () => {
+    const get = spyOn(api, 'get').and.resolveTo({ data: [perfil] })
+    const post = spyOn(api, 'post').and.rejectWith(new Error('Correo duplicado'))
+    const put = spyOn(api, 'put').and.resolveTo({ data: perfil })
+    const borrar = spyOn(api, 'delete').and.resolveTo({})
+    expect(await Usuarios.listarUsuarios()).toEqual([perfil])
+    await expectAsync(Usuarios.crearUsuario(perfil)).toBeRejectedWithError('Correo duplicado')
+    await Usuarios.actualizarUsuario(9, perfil)
+    await Usuarios.eliminarUsuario(9)
+    expect(get).toHaveBeenCalledWith('/usuarios')
+    expect(post).toHaveBeenCalledWith('/usuarios', perfil)
+    expect(put).toHaveBeenCalledWith('/usuarios/9', perfil)
+    expect(borrar).toHaveBeenCalledWith('/usuarios/9')
+  })
 
-  it("02. Actualiza un producto sin duplicarlo (datos locales)", () => {
-    const cantidadAnterior = listarProductos().length;
-    actualizarProducto(producto.id, { precio: 12500, stock: 3 });
-    const actualizado = obtenerProducto(producto.id);
-    expect(actualizado.id).toBe(producto.id);
-    expect(actualizado.precio).toBe(12500);
-    expect(actualizado.stock).toBe(3);
-    expect(listarProductos().length).toBe(cantidadAnterior);
-  });
+  it('consulta importes y conserva el resultado del pago del backend', async () => {
+    const items = [{ productoId: 'torta', cantidad: 2 }]
+    const resultado = { total: 20000, subtotal: 24000, descuento: 4000, estadoPago: 'RECHAZADO' }
+    const post = spyOn(api, 'post').and.resolveTo({ data: resultado })
+    expect(await Ordenes.cotizarOrden(items)).toEqual(resultado)
+    const pedido = { direccion: 'Calle 10', claveSolicitud: 'clave', pagoSimulado: 'RECHAZADO', items }
+    expect(await Ordenes.enviarOrden(pedido)).toEqual(resultado)
+    expect(post).toHaveBeenCalledWith('/ordenes/cotizacion', { items })
+    expect(post).toHaveBeenCalledWith('/ordenes', pedido)
+  })
 
-  it("03. Elimina solo el producto seleccionado (datos locales)", () => {
-    const otro = crearProducto({ nombre: "Otro producto", categoria: "Tortas", precio: 5000, stock: 2 });
-    eliminarProducto(producto.id);
-    expect(obtenerProducto(producto.id)).toBeUndefined();
-    expect(obtenerProducto(otro.id)).toBeDefined();
-  });
+  it('distingue historial propio de listado administrativo y envía cambios de estado', async () => {
+    const orden = { id: 'orden-1', estado: 'EN_PREPARACION' }
+    const get = spyOn(api, 'get').and.resolveTo({ data: orden })
+    const patch = spyOn(api, 'patch').and.resolveTo({ data: orden })
+    await Ordenes.listarOrdenes()
+    await Ordenes.obtenerOrden(orden.id)
+    await Ordenes.listarMisCompras()
+    await Ordenes.obtenerMiCompra(orden.id)
+    await Ordenes.recuperarIntento('clave')
+    expect(get.calls.allArgs()).toEqual([
+      ['/ordenes'], ['/ordenes/orden-1'], ['/ordenes/mis-compras'],
+      ['/ordenes/mis-compras/orden-1'], ['/ordenes/mis-compras/solicitudes/clave'],
+    ])
+    expect(await Ordenes.cambiarEstadoOrden(orden.id, orden.estado)).toEqual(orden)
+    expect(patch).toHaveBeenCalledWith('/ordenes/orden-1/estado', { estado: 'EN_PREPARACION' })
+  })
 
-  it("04. Rechaza un precio negativo (datos locales)", () => {
-    expect(() => actualizarProducto(producto.id, { precio: -1000 })).toThrowError();
-    expect(obtenerProducto(producto.id).precio).toBe(10000);
-  });
-
-  it("05. Rechaza un correo duplicado (datos locales)", () => {
-    const cantidadAnterior = listarUsuarios().length;
-    expect(() => registrarUsuario({
-      ...datosCliente,
-      email: "CLIENTE.PRUEBA@GMAIL.COM",
-    })).toThrowError("Ese correo ya está registrado.");
-    expect(listarUsuarios().length).toBe(cantidadAnterior);
-  });
-
-  it("06. Inicia sesión con la API y guarda el JWT sin la contraseña", async () => {
-    const post = spyOn(api, "post").and.resolveTo({ data: {
-      token: "jwt-prueba",
-      nombre: "Cliente",
-      email: datosCliente.email,
-      rol: "CLIENTE",
-    } });
-
-    const sesion = await iniciarSesion(datosCliente.email, datosCliente.password);
-    expect(post).toHaveBeenCalledWith("/auth/login", {
-      email: datosCliente.email,
-      password: datosCliente.password,
-    });
-    expect(sesion.id).toBe(datosCliente.email);
-    expect(obtenerSesion().rol).toBe("CLIENTE");
-    expect(obtenerSesion().token).toBe("jwt-prueba");
-    expect(obtenerSesion().password).toBeUndefined();
-
-    cerrarSesion();
-    expect(obtenerSesion()).toBeNull();
-  });
-
-  it("07. Rechaza un inicio de sesión incorrecto desde la API", async () => {
-    spyOn(api, "post").and.returnValue(Promise.reject({ response: { status: 401 } }));
-    await expectAsync(iniciarSesion(datosCliente.email, "Incorrecta"))
-      .toBeRejectedWithError("Correo o contraseña incorrectos.");
-    expect(obtenerSesion()).toBeNull();
-  });
-
-  it("08. Calcula y conserva el precio original de una compra (datos locales)", () => {
-    const orden = crearOrden({
-      usuarioId: cliente.id,
-      items: [{ productoId: producto.id, cantidad: 2 }],
-    });
-    expect(orden.total).toBe(20000);
-    expect(orden.items[0].subtotal).toBe(20000);
-    actualizarProducto(producto.id, { precio: 15000 });
-    const guardada = obtenerOrden(orden.id);
-    expect(guardada.items[0].precioUnitario).toBe(10000);
-    expect(guardada.total).toBe(20000);
-  });
-
-  it("09. Rechaza cantidades que superan el stock (datos locales)", () => {
-    expect(() => crearOrden({
-      usuarioId: cliente.id,
-      items: [
-        { productoId: producto.id, cantidad: 3 },
-        { productoId: producto.id, cantidad: 3 },
-      ],
-    })).toThrowError();
-    expect(listarOrdenes().length).toBe(0);
-  });
-
-  it("10. Acepta un estado válido y rechaza uno desconocido (datos locales)", () => {
-    const orden = crearOrden({
-      usuarioId: cliente.id,
-      items: [{ productoId: producto.id, cantidad: 1 }],
-    });
-    actualizarEstadoOrden(orden.id, "En preparación");
-    expect(obtenerOrden(orden.id).estado).toBe("En preparación");
-    expect(() => actualizarEstadoOrden(orden.id, "Estado inventado"))
-      .toThrowError("El estado seleccionado no es válido.");
-    expect(obtenerOrden(orden.id).estado).toBe("En preparación");
-  });
-
-  it("11. Registra una cuenta mediante la API y guarda la sesión", async () => {
-    const post = spyOn(api, "post").and.resolveTo({ data: {
-      token: "jwt-nuevo",
-      nombre: "Persona nueva",
-      email: "nuevo@gmail.com",
-      rol: "CLIENTE",
-    } });
-    const sesion = await registrarse(" Persona nueva ", " NUEVO@gmail.com ", "Clave123");
-    expect(post).toHaveBeenCalledWith("/auth/registro", {
-      nombre: "Persona nueva",
-      email: "nuevo@gmail.com",
-      password: "Clave123",
-    });
-    expect(sesion.rol).toBe("CLIENTE");
-    expect(obtenerSesion().token).toBe("jwt-nuevo");
-    expect(obtenerSesion().password).toBeUndefined();
-  });
-
-  it("12. El CRUD de usuarios usa los endpoints de la API", async () => {
-    const usuariosApi = [{ id: 4, nombre: "Ana", email: "ana@gmail.com", rol: "CLIENTE" }];
-    const get = spyOn(api, "get").and.resolveTo({ data: usuariosApi });
-    const post = spyOn(api, "post").and.resolveTo({ data: usuariosApi[0] });
-    const put = spyOn(api, "put").and.resolveTo({ data: usuariosApi[0] });
-    const borrar = spyOn(api, "delete").and.resolveTo({});
-    const datos = { nombre: "Ana", email: "ana@gmail.com", password: "Clave123", rol: "CLIENTE" };
-
-    expect(await listarUsuariosApi()).toEqual(usuariosApi);
-    expect(get).toHaveBeenCalledWith("/usuarios");
-    await crearUsuarioApi(datos);
-    expect(post).toHaveBeenCalledWith("/usuarios", datos);
-    await actualizarUsuarioApi(4, { nombre: "Ana", email: "ana@gmail.com", rol: "CLIENTE" });
-    expect(put).toHaveBeenCalledWith("/usuarios/4", { nombre: "Ana", email: "ana@gmail.com", rol: "CLIENTE" });
-    await eliminarUsuarioApi(4);
-    expect(borrar).toHaveBeenCalledWith("/usuarios/4");
-  });
-
-  it("13. Muestra el error de correo duplicado enviado por el backend", async () => {
-    spyOn(api, "post").and.returnValue(Promise.reject({
-      response: { status: 409, data: { mensaje: "Ya existe un usuario con ese correo" } },
-    }));
-    await expectAsync(registrarse("Ana", "ana@gmail.com", "Clave123"))
-      .toBeRejectedWithError("Ya existe un usuario con ese correo");
-    expect(obtenerSesion()).toBeNull();
-  });
-});
+  it('permite reintentar un intento no registrado y propaga otros errores', async () => {
+    const get = spyOn(api, 'get').and.rejectWith({ response: { status: 404 } })
+    expect(await Ordenes.recuperarIntento('clave')).toBeNull()
+    get.and.rejectWith(new Error('Sin conexión'))
+    await expectAsync(Ordenes.recuperarIntento('clave')).toBeRejectedWithError('Sin conexión')
+  })
+})

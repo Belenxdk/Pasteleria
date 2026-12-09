@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { registrarse } from "../../data/auth.js";
-import { validarRun } from "../../data/usuarios.js";
+import { hoyLocal, validarRun } from "../../utils/registro.js";
 
 const formularioInicial = {
   run: "",
@@ -11,12 +11,14 @@ const formularioInicial = {
   email: "",
   password: "",
   confirmarPassword: "",
+  fechaNacimiento: "",
 };
 
 const campos = [
   { nombre: "run", etiqueta: "RUN sin puntos ni guion", tipo: "text", maximo: 9 },
-  { nombre: "nombre", etiqueta: "Nombre", tipo: "text", maximo: 100 },
+  { nombre: "nombre", etiqueta: "Nombre", tipo: "text", maximo: 50 },
   { nombre: "apellidos", etiqueta: "Apellidos", tipo: "text", maximo: 100 },
+  { nombre: "fechaNacimiento", etiqueta: "Fecha de nacimiento", tipo: "date" },
   { nombre: "email", etiqueta: "Correo electrónico", tipo: "email", maximo: 100 },
   { nombre: "direccion", etiqueta: "Dirección", tipo: "text", maximo: 300 },
   { nombre: "password", etiqueta: "Contraseña (mínimo 6 caracteres)", tipo: "password", maximo: 50 },
@@ -29,9 +31,10 @@ function validar(f) {
   if (!f.apellidos.trim()) errores.apellidos = "Faltan los apellidos";
   if (!f.direccion.trim()) errores.direccion = "Falta la dirección";
   if (!f.nombre.trim()) errores.nombre = "Falta el nombre";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
-    errores.email = "El correo no es válido";
+  if (!/^[^\s@]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/i.test(f.email.trim())) {
+    errores.email = "Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com";
   }
+  if (!f.fechaNacimiento || f.fechaNacimiento > hoyLocal()) errores.fechaNacimiento = "Ingresa una fecha de nacimiento válida";
   if (f.password.length < 6) {
     errores.password = "La contraseña debe tener al menos 6 caracteres";
   }
@@ -43,6 +46,7 @@ function validar(f) {
 
 function Registro() {
   const navegar = useNavigate();
+  const { state } = useLocation();
   const [formulario, setFormulario] = useState(formularioInicial);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState("");
@@ -65,12 +69,8 @@ function Registro() {
 
     setEnviando(true);
     try {
-      await registrarse(formulario.nombre, formulario.email, formulario.password, {
-        run: formulario.run.trim().toUpperCase(),
-        apellidos: formulario.apellidos.trim(),
-        direccion: formulario.direccion.trim(),
-      });
-      navegar("/");
+      await registrarse(formulario);
+      navegar("/login", { state, replace: true });
     } catch (error) {
       if (error.campos) setErrores(error.campos);
       setErrorGeneral(error.message);
@@ -80,12 +80,12 @@ function Registro() {
   }
 
   return (
-    <section className="container py-4">
+    <main className="container py-4">
       <div className="row justify-content-center">
         <div className="col-12 col-md-8 col-lg-6">
           <div className="card shadow-sm">
             <div className="card-body p-4">
-              <h2 className="mb-3">Crear cuenta</h2>
+              <h1 className="h2 mb-3">Crear cuenta</h1>
               <p className="text-muted">
                 Completa tus datos para registrarte en Pastelería Mil Sabores.
               </p>
@@ -107,6 +107,8 @@ function Registro() {
                       name={campo.nombre}
                       type={campo.tipo}
                       maxLength={campo.maximo}
+                      max={campo.tipo === "date" ? hoyLocal() : undefined}
+                      aria-describedby={errores[campo.nombre] ? `error-${campo.nombre}` : undefined}
                       className={`form-control ${errores[campo.nombre] ? "is-invalid" : ""}`}
                       value={formulario[campo.nombre]}
                       onChange={manejarCambio}
@@ -115,7 +117,7 @@ function Registro() {
                       required
                     />
                     {errores[campo.nombre] && (
-                      <div className="invalid-feedback">{errores[campo.nombre]}</div>
+                      <div className="invalid-feedback" id={`error-${campo.nombre}`}>{errores[campo.nombre]}</div>
                     )}
                   </div>
                 ))}
@@ -128,7 +130,7 @@ function Registro() {
           </div>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
 

@@ -29,7 +29,7 @@ function Contacto() {
 
     return (
         <Container as="main" className="py-4">
-            <h2 className="text-center mb-2">Contáctanos</h2>
+            <h1 className="h2 text-center mb-2">Contáctanos</h1>
             <p className="text-center mb-4">
                 ¿Tienes dudas o quieres hacer un pedido especial? Escríbenos.
             </p>
@@ -112,7 +112,7 @@ function Contacto() {
 
                 <Col lg={5}>
                     <div className="caja-contacto">
-                        <h4>Información de contacto</h4>
+                        <h2 className="h4">Información de contacto</h2>
                         <ul className="lista-contacto">
                             <li>📍 Av. Siempre Viva 123, Santiago</li>
                             <li>📞 +56 9 1234 5678</li>

@@ -2,6 +2,7 @@ package cl.duoc.pasteleria.dto;
 
 import cl.duoc.pasteleria.modelo.Rol;
 import jakarta.validation.constraints.*;
+import java.time.LocalDate;
 
 public record UsuarioEdicion(
         // Opcionales: las cuentas existentes pueden no tener estos datos todavía.
@@ -10,6 +11,7 @@ public record UsuarioEdicion(
         @Size(max = 100) String apellidos,
         @NotBlank @Email @Size(max = 100) String email,
         @Size(max = 300) String direccion,
+        @PastOrPresent LocalDate fechaNacimiento,
         @Size(min = 6, max = 50) String password,
         @NotNull Rol rol
 ) {}

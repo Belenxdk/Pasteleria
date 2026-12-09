@@ -9,7 +9,7 @@ const valores = [
 function Nosotros(){
     return(
         <Container as="main" className="py-4">
-            <h2 className="text-center mb-4">Nuestra Historia</h2>
+            <h1 className="h2 text-center mb-4">Nuestra Historia</h1>
 
             <section className="historia-caja mb-4">
                 <Row className="align-items-center g-4">
