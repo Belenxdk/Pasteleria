@@ -8,15 +8,36 @@ Eduardo Aguirre Flores y Belén Conalef. Entrega del examen transversal.
 
 ## Iniciar en Windows
 
-En la raíz, con Java 21 y Node.js 20.19 o superior instalados:
+Con Java 21 y Node.js 20.19 o superior abre dos terminales PowerShell en la raíz. En la primera inicia la API en H2. Los datos de demostración se descartan al detener el servidor.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\Iniciar-Pasteleria.ps1 -Demo
+Set-Location pasteleria-api
+$env:SERVER_PORT = '8081'
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:DB_URL = 'jdbc:h2:mem:pasteleria;MODE=MySQL;DB_CLOSE_DELAY=-1'
+$env:DB_USER = 'sa'
+$env:DB_PASSWORD = ''
+$env:DB_DDL_AUTO = 'create-drop'
+$env:JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+foreach ($rol in 'ADMIN','VENDEDOR','CLIENTE') {
+  $clave = [guid]::NewGuid().ToString('N')
+  Set-Item "Env:PASTELERIA_${rol}_PASSWORD" $clave
+  Write-Host "$rol@milsabores.cl $clave"
+}
+.\mvnw.cmd spring-boot:run
 ```
 
-El modo demo usa una base H2 en memoria, la API real con el catálogo inicial y contraseñas generadas para los tres roles. Abre la tienda en `http://127.0.0.1:5173` y Swagger en `http://127.0.0.1:8081/swagger-ui/index.html`. Si se ocupa un puerto, usa `-PuertoApi 8082 -PuertoWeb 5174`. Para detener ambos servicios presiona Intro.
+En la segunda terminal inicia la tienda.
 
-Para usar una base MySQL, crea la base antes del primer arranque y define `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` en tu entorno. Ejecuta el script sin `-Demo`. En el primer arranque puedes proporcionar `PASTELERIA_ADMIN_PASSWORD`, `PASTELERIA_VENDEDOR_PASSWORD` y `PASTELERIA_CLIENTE_PASSWORD` para crear o rehabilitar las cuentas iniciales. Esas variables son opcionales para cuentas ya configuradas. Requieren al menos 12 caracteres y un máximo de 72 bytes. La API exige `JWT_SECRET` de 32 bytes o más.
+```powershell
+Set-Location tienda-react
+npm.cmd ci
+npm.cmd run dev
+```
+
+Abre [la tienda](http://localhost:5173) y [Swagger](http://localhost:8081/swagger-ui/index.html). Usa Ctrl+C en cada terminal para detener los servicios.
+
+Para MySQL utiliza una terminal nueva, crea la base y configura `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` con valores privados. Mantén `DB_DDL_AUTO=update` y ejecuta `.\mvnw.cmd spring-boot:run` desde pasteleria-api. En el primer arranque puedes proporcionar `PASTELERIA_ADMIN_PASSWORD`, `PASTELERIA_VENDEDOR_PASSWORD` y `PASTELERIA_CLIENTE_PASSWORD` para crear o rehabilitar las cuentas iniciales. Esas variables son opcionales para cuentas ya configuradas. Requieren al menos 12 caracteres y un máximo de 72 bytes. La API exige `JWT_SECRET` de 32 bytes o más.
 
 ## Verificar
 
@@ -36,8 +57,6 @@ Karma puede usar Chrome o Edge mediante `CHROME_BIN`. El backend de Playwright e
 
 ## Documentos
 
-- [Informe de correcciones](INFORME_CORRECCIONES_EFT.md)
-- [Guía de defensa](GUIA_DEFENSA_EFT.md) y [versión HTML sin conexión](GUIA_DEFENSA_EFT.html)
 - [Manual técnico](docs/MANUAL_TECNICO.md)
 - [Catálogo REST](docs/API_REST.md)
 - [Matriz de indicadores](docs/MATRIZ_EFT.md)

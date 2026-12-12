@@ -22,4 +22,4 @@ Playwright comprobó 360, 390, 768, 1024, 1440 y 1920 px. Las vistas comprobadas
 2. Instala dependencias con `npm.cmd ci` desde `tienda-react/`.
 3. Ejecuta `npm.cmd test`, luego `npm.cmd run informe:cobertura`. Configura `CHROME_BIN` con Chrome o Edge si Karma lo solicita.
 4. Instala Chromium con `npx.cmd playwright install chromium` y ejecuta `npm.cmd run test:e2e`.
-5. Revisa las capturas de la [carpeta de evidencias](../../docs/evidencias/) y el [informe general](../../INFORME_CORRECCIONES_EFT.md).
+5. Revisa las capturas de la [carpeta de evidencias](../../docs/evidencias/).

@@ -4,7 +4,7 @@ React, Vite, React Bootstrap y React Router. Se conecta a la API Spring Boot inc
 
 ## Desarrollo
 
-1. Inicia el backend o usa `../Iniciar-Pasteleria.ps1 -Demo` desde PowerShell.
+1. Inicia el backend según el [README](../README.md) de la entrega.
 2. Ejecuta `npm ci` en esta carpeta.
 3. Ejecuta `npm run dev` y abre `http://localhost:5173`.
 
@@ -19,4 +19,4 @@ El catálogo y el carrito mantienen la identidad visual original. El checkout co
 - `npm test` ejecuta Jasmine, Karma y Testing Library. Para especificar Chrome o Edge, usa `CHROME_BIN`.
 - `npm run informe:cobertura` genera el informe HTML a partir del resultado de Istanbul.
 - `npm run test:e2e` ejecuta Playwright contra Vite y el JAR de la API en H2. Compila primero el backend con `mvnw.cmd -B package` e instala Chromium con `npx playwright install chromium`.
-- El [informe de correcciones](../INFORME_CORRECCIONES_EFT.md) contiene resultados y evidencias de la sesión de verificación.
+- Consulta el [documento de cobertura](docs/Informe_testing_Pasteleria.md).
