@@ -30,7 +30,7 @@ thead{background:#e9f0f6}@media print{body{margin:0}tr{break-inside:avoid}}
 <main>
 <h1>Informe de cobertura del frontend · EFT</h1>
 <p>Pastelería Mil Sabores · DSY1104 Desarrollo Fullstack II<br>Eduardo Aguirre Flores y Belén Conalef</p>
-<p>Fecha de generación ${escape(new Date().toISOString().slice(0, 10))}</p>
+<p>Fecha de generación UTC ${escape(new Date().toISOString().slice(0, 10))}</p>
 <h2>Alcance</h2>
 <p>Istanbul instrumenta el punto de entrada de React y sus dependencias, incluidas páginas, componentes, contextos, servicios y utilidades. Jasmine y Karma ejecutan los casos unitarios y de componentes. Playwright verifica la API real por separado.</p>
 <h2>Resultados globales</h2>

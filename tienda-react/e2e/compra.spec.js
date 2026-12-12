@@ -181,11 +181,11 @@ test('Swagger permite login, autorizar un Bearer y simular una compra', async ({
     pagoSimulado: 'APROBADO', claveSolicitud: randomUUID(),
   }, 201)
   expect(resultado.cuerpo.estadoPago).toBe('APROBADO')
-  // Swagger muestra la cabecera Bearer en el ejemplo cURL. Se oculta esa línea para la evidencia.
+  // Captura la respuesta HTTP sin incluir la petición con sus credenciales.
   if (evidencias) {
-    await resultado.operacion.locator('.curl').evaluate(e => { e.style.display = 'none' })
-    await resultado.operacion.locator('.responses-wrapper').scrollIntoViewIfNeeded()
-    await captura(page, '07-swagger-compra')
+    await resultado.operacion.locator('.live-responses-table').screenshot({
+      path: evidencias + '/07-swagger-compra.png',
+    })
   }
 })
 
@@ -218,4 +218,28 @@ test('Catálogo completo, alerta en el umbral y consulta administrativa del cont
   await expect(page.getByRole('alert')).toContainText(p.nombre)
   await captura(page, '09-stock')
   expect(errores).toEqual([])
+})
+
+test('El cliente puede adquirir una unidad gratuita con imagen predeterminada', async ({ request }) => {
+  const admin = await apiLogin(request, 'ADMIN')
+  const headers = { Authorization: 'Bearer ' + admin }
+  const alta = await request.post(api + '/productos', { headers, data: {
+    codigo: 'EFT-FREE', nombre: 'Muestra gratuita', categoria: 'Tortas', precio: 0, stock: 1,
+  } })
+  expect(alta.status()).toBe(201)
+  const muestra = await alta.json()
+  try {
+    expect((await request.get(muestra.imagen)).ok()).toBeTruthy()
+    const cliente = await apiLogin(request, 'CLIENTE')
+    const pago = await request.post(api + '/ordenes', {
+      headers: { Authorization: 'Bearer ' + cliente },
+      data: { direccion: 'Calle 20', items: [{ productoId: muestra.id, cantidad: 1 }],
+        totalEsperado: 0, pagoSimulado: 'APROBADO', claveSolicitud: randomUUID() },
+    })
+    expect(pago.status()).toBe(201)
+    expect((await pago.json()).total).toBe(0)
+    expect((await (await request.get(api + '/productos/' + muestra.id)).json()).stock).toBe(0)
+  } finally {
+    await request.delete(api + '/productos/' + muestra.id, { headers })
+  }
 })
