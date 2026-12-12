@@ -18,6 +18,7 @@ import Contacto from './pages/tienda/Contacto.jsx'
 import Login from './pages/auth/Login.jsx'
 import Registro from './pages/auth/Registro.jsx'
 import RutaAdmin from './pages/admin/RutaAdmin.jsx'
+import Panel from './pages/admin/Panel.jsx'
 import Dashboard from './pages/admin/Dashboard.jsx'
 import ProductosAdmin from './pages/admin/ProductosAdmin.jsx'
 import MensajesAdmin from './pages/admin/MensajesAdmin.jsx'
@@ -29,9 +30,10 @@ export default function App() {
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
+  const administracion = /^\/admin(?:\/|$)/i.test(pathname)
   const compradores = ['CLIENTE', 'ADMIN']
   return <SesionProvider><CartProvider>
-    <Encabezado />
+    {!administracion && <Encabezado />}
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/productos" element={<Productos />} />
@@ -50,13 +52,15 @@ export default function App() {
       <Route path="/contacto" element={<Contacto />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
-      <Route path="/admin" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><Dashboard /></RutaAdmin>} />
-      <Route path="/admin/productos" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><ProductosAdmin /></RutaAdmin>} />
-      <Route path="/admin/mensajes" element={<RutaAdmin><MensajesAdmin /></RutaAdmin>} />
-      <Route path="/admin/usuarios" element={<RutaAdmin roles={['ADMIN']}><UsuariosAdmin /></RutaAdmin>} />
-      <Route path="/admin/ordenes" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><OrdenesAdmin /></RutaAdmin>} />
+      <Route path="/admin" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><Panel /></RutaAdmin>}>
+        <Route index element={<Dashboard />} />
+        <Route path="productos" element={<ProductosAdmin />} />
+        <Route path="mensajes" element={<RutaAdmin><MensajesAdmin /></RutaAdmin>} />
+        <Route path="usuarios" element={<RutaAdmin><UsuariosAdmin /></RutaAdmin>} />
+        <Route path="ordenes" element={<OrdenesAdmin />} />
+      </Route>
       <Route path="*" element={<main className="container py-4"><h1 className="h2">Página no encontrada</h1><Link to="/">Volver al inicio</Link></main>} />
     </Routes>
-    <PiePagina />
+    {!administracion && <PiePagina />}
   </CartProvider></SesionProvider>
 }

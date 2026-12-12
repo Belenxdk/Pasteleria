@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { listarProductos } from "../../servicios/productos.js";
 import { listarUsuarios } from "../../servicios/usuarios.js";
 import { mensajeDeError } from "../../servicios/errores.js";
@@ -96,22 +95,6 @@ function Dashboard() {
         <ul>{criticos.map(p => <li key={p.id}>{p.nombre} · {p.stock} de {p.stockCritico} unidades</li>)}</ul>
       </section>}
 
-      <nav aria-label="Áreas del panel" className="d-flex flex-wrap gap-2">
-      <Link to="/admin/productos" className="btn btn-success">
-        {esAdmin ? "Administrar productos" : "Ver productos"}
-      </Link>
-
-      {esAdmin && (
-        <Link to="/admin/usuarios" className="btn btn-primary">
-          Administrar usuarios
-        </Link>
-      )}
-
-      <Link to="/admin/ordenes" className="btn btn-outline-primary">
-        {esAdmin ? "Administrar órdenes" : "Ver órdenes"}
-      </Link>
-      {esAdmin && <Link to="/admin/mensajes" className="btn btn-outline-primary">Mensajes de contacto</Link>}
-      </nav>
     </main>
   );
 }

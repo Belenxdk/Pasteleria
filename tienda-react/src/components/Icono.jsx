@@ -1,5 +1,10 @@
 const trazos = {
   corazon: 'M12 21 3.8 13C-2 6 6 0 12 6 18 0 26 6 20.2 13Z',
+  panel: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  personas: 'M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM1 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q5 1 5 7',
+  correo: 'M2 5h20v14H2zM2 6l10 8L22 6',
+  salir: 'M10 3H3v18h7M9 12h12m-5-5 5 5-5 5',
   perfil: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0Z',
   buscar: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   copiar: 'M9 9h12v12H9zM5 15H3V3h12v2',
