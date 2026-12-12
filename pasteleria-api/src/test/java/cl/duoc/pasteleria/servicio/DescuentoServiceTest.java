@@ -11,22 +11,22 @@ class DescuentoServiceTest {
     @Test
     void aplicaOfertaValidaPorCantidad() {
         Producto producto = new Producto();
-        producto.setPrecio(9000);
-        producto.setPrecioAnterior(10000);
+        producto.setPrecio(java.math.BigDecimal.valueOf(9000));
+        producto.setPrecioAnterior(java.math.BigDecimal.valueOf(10000));
         var linea = servicio.calcularLinea(producto, 3);
-        assertEquals(3000, linea.getDescuento());
-        assertEquals(27000, linea.getSubtotal());
-        assertEquals(9000, linea.getPrecioUnitario());
+        assertEquals(java.math.BigDecimal.valueOf(3000), linea.getDescuento());
+        assertEquals(java.math.BigDecimal.valueOf(27000), linea.getSubtotal());
+        assertEquals(java.math.BigDecimal.valueOf(9000), linea.getPrecioUnitario());
     }
 
     @Test
     void noAplicaOfertasAusentesNiPreciosAnterioresInvalidos() {
         Producto producto = new Producto();
-        producto.setPrecio(9000);
-        assertEquals(0, servicio.calcularLinea(producto, 1).getDescuento());
-        producto.setPrecioAnterior(9000);
-        assertEquals(0, servicio.calcularLinea(producto, 1).getDescuento());
-        producto.setPrecioAnterior(8000);
-        assertEquals(0, servicio.calcularLinea(producto, 2).getDescuento());
+        producto.setPrecio(java.math.BigDecimal.valueOf(9000));
+        assertEquals(java.math.BigDecimal.valueOf(0), servicio.calcularLinea(producto, 1).getDescuento());
+        producto.setPrecioAnterior(java.math.BigDecimal.valueOf(9000));
+        assertEquals(java.math.BigDecimal.valueOf(0), servicio.calcularLinea(producto, 1).getDescuento());
+        producto.setPrecioAnterior(java.math.BigDecimal.valueOf(8000));
+        assertEquals(java.math.BigDecimal.valueOf(0), servicio.calcularLinea(producto, 2).getDescuento());
     }
 }

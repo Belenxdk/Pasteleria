@@ -34,12 +34,12 @@ class OrdenServiceTest {
         producto.setId("torta");
         producto.setNombre("Torta");
         producto.setStock(4);
-        producto.setPrecio(1000);
-        producto.setPrecioAnterior(1200);
+        producto.setPrecio(java.math.BigDecimal.valueOf(1000));
+        producto.setPrecioAnterior(java.math.BigDecimal.valueOf(1200));
     }
 
     private PedidoRequest pedido(EstadoPago estado, int cantidad, Integer total, UUID clave) {
-        return new PedidoRequest("Calle Dulce 25", List.of(new LineaPedido("torta", cantidad)), estado, clave, total);
+        return new PedidoRequest("Calle Dulce 25", List.of(new LineaPedido("torta", cantidad)), estado, clave, total == null ? null : java.math.BigDecimal.valueOf(total));
     }
 
     private void compradorAutorizado() {
@@ -57,16 +57,16 @@ class OrdenServiceTest {
         when(ordenes.save(any())).thenAnswer(call -> call.getArgument(0));
         var solicitud = new PedidoRequest("Calle Dulce 25",
                 List.of(new LineaPedido("torta", 1), new LineaPedido("torta", 2)),
-                EstadoPago.APROBADO, UUID.randomUUID(), 3000);
+                EstadoPago.APROBADO, UUID.randomUUID(), java.math.BigDecimal.valueOf(3000));
 
         Orden orden = servicio.crear(1L, solicitud);
 
         assertEquals(1, producto.getStock());
         assertEquals(1, orden.getItems().size());
         assertEquals(3, orden.getItems().getFirst().getCantidad());
-        assertEquals(3600, orden.getSubtotal());
-        assertEquals(600, orden.getDescuento());
-        assertEquals(3000, orden.getTotal());
+        assertEquals(java.math.BigDecimal.valueOf(3600), orden.getSubtotal());
+        assertEquals(java.math.BigDecimal.valueOf(600), orden.getDescuento());
+        assertEquals(java.math.BigDecimal.valueOf(3000), orden.getTotal());
         assertEquals(EstadoOrden.PENDIENTE, orden.getEstado());
         assertEquals(EstadoPago.APROBADO, orden.getEstadoPago());
     }

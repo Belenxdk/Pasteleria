@@ -5,7 +5,8 @@ module.exports = function (config) {
   config.set({
     basePath: "",
     frameworks: ["jasmine", "webpack"],
-    files: [{ pattern: "src/tests/**/*.spec.js", watched: false }, { pattern: "src/tests/**/*.spec.jsx", watched: false }],
+    proxies: { "/img/": "/base/public/img/", "/torta.jpg": "/base/public/img/productos/tortaChocolate.jpg" },
+    files: [{ pattern: "public/img/**/*", included: false, watched: false }, { pattern: "src/tests/**/*.spec.js", watched: false }, { pattern: "src/tests/**/*.spec.jsx", watched: false }],
     preprocessors: { "src/tests/**/*.spec.js": ["webpack"], "src/tests/**/*.spec.jsx": ["webpack"] },
     webpack: {
       mode: "development",

@@ -1,5 +1,6 @@
 package cl.duoc.pasteleria.servicio;
 
+import java.math.BigDecimal;
 import cl.duoc.pasteleria.dto.*;
 import cl.duoc.pasteleria.error.*;
 import cl.duoc.pasteleria.modelo.*;
@@ -61,7 +62,7 @@ public class OrdenService {
 
         boolean aprobado = solicitud.pagoSimulado() == EstadoPago.APROBADO;
         Cotizacion cotizacion = calcular(cantidades, productos::bloquearPorId, aprobado);
-        if (solicitud.totalEsperado() != null && solicitud.totalEsperado() != cotizacion.total()) {
+        if (solicitud.totalEsperado() != null && solicitud.totalEsperado().compareTo(cotizacion.total()) != 0) {
             throw new ConflictoException("Cambió el precio de la compra. Actualiza la cotización antes de pagar.");
         }
         return ordenes.save(new Orden(UUID.randomUUID().toString(), comprador, direccion, clave, huella,
@@ -81,29 +82,25 @@ public class OrdenService {
     private Cotizacion calcular(Map<String, Integer> cantidades,
                                 Function<String, Optional<Producto>> buscar, boolean descontarStock) {
         List<ItemOrden> detalle = new ArrayList<>();
-        int total = 0;
-        int descuento = 0;
-        try {
-            for (var entrada : cantidades.entrySet()) {
-                Producto producto = buscar.apply(entrada.getKey())
-                        .filter(p -> Boolean.TRUE.equals(p.getActivo()))
-                        .orElseThrow(() -> new RecursoNoEncontradoException(
-                                "El producto " + entrada.getKey() + " ya no está disponible"));
-                int cantidad = entrada.getValue();
-                if (cantidad > producto.getStock()) {
-                    throw new StockInsuficienteException("Stock insuficiente para «" + producto.getNombre()
-                            + "». Quedan " + producto.getStock() + " unidades.");
-                }
-                ItemOrden item = descuentos.calcularLinea(producto, cantidad);
-                total = Math.addExact(total, item.getSubtotal());
-                descuento = Math.addExact(descuento, item.getDescuento());
-                detalle.add(item);
-                if (descontarStock) producto.setStock(producto.getStock() - cantidad);
+        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal descuento = BigDecimal.ZERO;
+        for (var entrada : cantidades.entrySet()) {
+            Producto producto = buscar.apply(entrada.getKey())
+                    .filter(p -> Boolean.TRUE.equals(p.getActivo()))
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
+                            "El producto " + entrada.getKey() + " ya no está disponible"));
+            int cantidad = entrada.getValue();
+            if (cantidad > producto.getStock()) {
+                throw new StockInsuficienteException("Stock insuficiente para «" + producto.getNombre()
+                        + "». Quedan " + producto.getStock() + " unidades.");
             }
-            return new Cotizacion(detalle, Math.addExact(total, descuento), descuento, total);
-        } catch (ArithmeticException ex) {
-            throw new CampoInvalidoException("items", "El monto del pedido supera el máximo permitido");
+            ItemOrden item = descuentos.calcularLinea(producto, cantidad);
+            total = total.add(item.getSubtotal());
+            descuento = descuento.add(item.getDescuento());
+            detalle.add(item);
+            if (descontarStock) producto.setStock(producto.getStock() - cantidad);
         }
+        return new Cotizacion(detalle, total.add(descuento), descuento, total);
     }
 
     private String huella(PedidoRequest solicitud, String direccion, Map<String, Integer> cantidades) {

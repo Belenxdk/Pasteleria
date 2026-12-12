@@ -27,13 +27,15 @@ function ProductosAdmin() {
   const [error, setError] = useState("");
 
   const [editando, setEditando] = useState(null);
+  const [codigo, setCodigo] = useState("");
+  const [stockCritico, setStockCritico] = useState("");
   const [nombre, setNombre] = useState("");
   const [categoria, setCategoria] = useState("Tortas");
   const [precio, setPrecio] = useState("");
   const [precioAnterior, setPrecioAnterior] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [stock, setStock] = useState("");
-  const [imagen, setImagen] = useState("/img/productos/tortaChocolate.jpg");
+  const [imagen, setImagen] = useState("");
 
   async function recargar() {
     try {
@@ -58,7 +60,9 @@ function ProductosAdmin() {
     setPrecioAnterior("");
     setDescripcion("");
     setStock("");
-    setImagen("/img/productos/tortaChocolate.jpg");
+    setImagen("");
+    setCodigo("");
+    setStockCritico("");
   }
 
   function manejarEditar(producto) {
@@ -69,7 +73,9 @@ function ProductosAdmin() {
     setPrecioAnterior(producto.precioAnterior == null ? "" : String(producto.precioAnterior));
     setDescripcion(producto.descripcion ?? "");
     setStock(String(producto.stock));
-    setImagen(producto.imagen);
+    setImagen(producto.imagen ?? "");
+    setCodigo(producto.codigo ?? producto.id);
+    setStockCritico(String(producto.stockCritico ?? ""));
     setMensaje("");
     setError("");
   }
@@ -90,12 +96,14 @@ function ProductosAdmin() {
       return;
     }
 
-    if (precioAnterior !== "" && (!Number.isInteger(Number(precioAnterior)) || Number(precioAnterior) <= Number(precio))) {
+    if (precioAnterior !== "" && (!Number.isFinite(Number(precioAnterior)) || Number(precioAnterior) <= Number(precio))) {
       setError("El precio anterior debe ser mayor que el precio actual.");
       return;
     }
 
     const datos = {
+      codigo: codigo.trim(),
+      stockCritico: stockCritico === "" ? null : Number(stockCritico),
       nombre: nombre.trim(),
       categoria,
       precio: Number(precio),
@@ -171,11 +179,14 @@ function ProductosAdmin() {
 
           <div className="row g-3">
             <div className="col-md-6">
+              <label htmlFor="codigo" className="form-label">Código comercial</label>
+              <input id="codigo" className="form-control mb-2" required minLength={3}
+                value={codigo} onChange={e => setCodigo(e.target.value)} />
               <label htmlFor="nombre" className="form-label">
                 Nombre
               </label>
               <input
-                id="nombre"
+                id="nombre" maxLength={100}
                 type="text"
                 className="form-control"
                 value={nombre}
@@ -208,8 +219,8 @@ function ProductosAdmin() {
               <input
                 id="precio"
                 type="number"
-                min="1"
-                step="1"
+                min="0"
+                step="0.01"
                 className="form-control"
                 value={precio}
                 onChange={(e) => setPrecio(e.target.value)}
@@ -218,6 +229,9 @@ function ProductosAdmin() {
             </div>
 
             <div className="col-md-6">
+              <label htmlFor="stockCritico" className="form-label">Stock crítico (opcional)</label>
+              <input id="stockCritico" className="form-control mb-2" type="number" min="0" step="1"
+                value={stockCritico} onChange={e => setStockCritico(e.target.value)} />
               <label htmlFor="stock" className="form-label">
                 Stock
               </label>
@@ -235,12 +249,12 @@ function ProductosAdmin() {
 
             <div className="col-md-6">
               <label htmlFor="precioAnterior" className="form-label">Precio anterior (opcional, para ofertas)</label>
-              <input id="precioAnterior" type="number" min="1" step="1" className="form-control" value={precioAnterior} onChange={e => setPrecioAnterior(e.target.value)} />
+              <input id="precioAnterior" type="number" min="0.01" step="0.01" className="form-control" value={precioAnterior} onChange={e => setPrecioAnterior(e.target.value)} />
               <small>El precio actual es el que paga el cliente. Dejar vacío para quitar la oferta.</small>
             </div>
             <div className="col-12">
               <label htmlFor="descripcion" className="form-label">Descripción</label>
-              <textarea id="descripcion" className="form-control" maxLength={300} value={descripcion} onChange={e => setDescripcion(e.target.value)} />
+              <textarea id="descripcion" className="form-control" maxLength={500} value={descripcion} onChange={e => setDescripcion(e.target.value)} />
             </div>
             <div className="col-12">
               <label htmlFor="imagen" className="form-label">
@@ -252,8 +266,7 @@ function ProductosAdmin() {
                 className="form-control"
                 value={imagen}
                 onChange={(e) => setImagen(e.target.value)}
-                placeholder="/img/productos/tortaChocolate.jpg"
-                required
+                placeholder="/img/productos/tienda.jpg"
               />
             </div>
 
@@ -309,17 +322,18 @@ function ProductosAdmin() {
                     />
                   </td>
 
-                  <td>{producto.nombre}</td>
+                  <td><span>{producto.nombre}</span><br /><small>{producto.codigo}</small></td>
                   <td>{producto.categoria}</td>
 
                   <td>
                     {producto.precio.toLocaleString("es-CL", {
                       style: "currency",
-                      currency: "CLP",
+                      currency: "CLP", maximumFractionDigits: 2,
                     })}
                   </td>
 
-                  <td>{producto.stock}</td>
+                  <td>{producto.stock} {producto.stockCritico != null && producto.stock <= producto.stockCritico &&
+                    <span className="badge text-bg-warning">Stock crítico ≤ {producto.stockCritico}</span>}</td>
 
                   {esAdmin && (
                     <td>

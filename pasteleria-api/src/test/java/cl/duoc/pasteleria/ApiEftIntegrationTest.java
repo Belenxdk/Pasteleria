@@ -233,8 +233,17 @@ class ApiEftIntegrationTest {
         var datos = new HashMap<String, Object>(Map.of("nombre", "Oferta EFT", "categoria", "Tortas",
                 "descripcion", "Oferta de prueba", "imagen", "/img/productos/tortaChocolate.jpg",
                 "stock", 2, "precio", 8000, "precioAnterior", 9000));
+        respuesta("POST", "/productos", admin, datos, 400);
+        datos.put("codigo", "EFT-01");
+        datos.put("stockCritico", 2);
+        datos.remove("imagen");
+        datos.put("descripcion", "x".repeat(500));
+        datos.put("precio", 0);
         var creada = respuesta("POST", "/productos", admin, datos, 201);
         String ruta = "/productos/" + creada.get("id").asText();
+        assertEquals(2, creada.get("stockCritico").asInt());
+        assertEquals("/img/productos/tienda.jpg", creada.get("imagen").asText());
+        datos.put("precio", 8000.25);
         datos.put("precioAnterior", 5000);
         respuesta("PUT", ruta, admin, datos, 400);
         assertEquals(9000, respuesta("GET", ruta, null, null, 200).get("precioAnterior").asInt());
@@ -242,6 +251,7 @@ class ApiEftIntegrationTest {
         datos.put("stock", 3);
         datos.put("activo", false);
         var actualizada = respuesta("PUT", ruta, admin, datos, 200);
+        assertEquals(8000.25, actualizada.get("precio").asDouble());
         assertEquals(3, actualizada.get("stock").asInt());
         assertFalse(actualizada.get("activo").asBoolean());
         respuesta("DELETE", ruta, admin, null, 204);
@@ -305,8 +315,8 @@ class ApiEftIntegrationTest {
         p.setId(id);
         p.setNombre("Torta de prueba");
         p.setCategoria("Tortas");
-        p.setPrecio(10000);
-        p.setPrecioAnterior(12000);
+        p.setPrecio(java.math.BigDecimal.valueOf(10000));
+        p.setPrecioAnterior(java.math.BigDecimal.valueOf(12000));
         p.setStock(stock);
         return productos.save(p);
     }

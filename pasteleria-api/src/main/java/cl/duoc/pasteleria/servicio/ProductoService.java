@@ -24,6 +24,7 @@ public class ProductoService {
         return repositorio.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No existe el producto"+ id));
     }
     public Producto crear(Producto producto){
+        producto.validarCodigo();
         producto.setId(UUID.randomUUID().toString());
         if (producto.getActivo() == null){
             producto.setActivo(true);
@@ -34,6 +35,9 @@ public class ProductoService {
     @Transactional
     public Producto actualizar(String id, Producto datos){
         Producto actual = bloquear(id);
+        datos.validarCodigo();
+        actual.setCodigo(datos.getCodigo());
+        actual.setStockCritico(datos.getStockCritico());
         actual.setNombre(datos.getNombre());
         actual.setDescripcion(datos.getDescripcion());
         actual.setCategoria(datos.getCategoria());

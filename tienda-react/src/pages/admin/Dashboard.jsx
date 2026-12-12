@@ -38,6 +38,7 @@ function Dashboard() {
     };
   }, [esAdmin]);
 
+  const criticos = productos.filter(p => p.stockCritico != null && p.stock <= p.stockCritico);
   const productosSinStock = productos.filter(
     (producto) => producto.stock === 0
   ).length;
@@ -89,6 +90,11 @@ function Dashboard() {
           </div>
         </div>
       </div>
+
+      {criticos.length > 0 && <section className="alert alert-warning" role="alert">
+        <h2 className="h5">Stock crítico</h2>
+        <ul>{criticos.map(p => <li key={p.id}>{p.nombre} · {p.stock} de {p.stockCritico} unidades</li>)}</ul>
+      </section>}
 
       <nav aria-label="Áreas del panel" className="d-flex flex-wrap gap-2">
       <Link to="/admin/productos" className="btn btn-success">

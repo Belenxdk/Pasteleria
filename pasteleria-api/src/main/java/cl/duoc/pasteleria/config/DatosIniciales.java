@@ -59,7 +59,7 @@ public class DatosIniciales implements CommandLineRunner {
         producto.setNombre(nombre);
         producto.setDescripcion(descripcion);
         producto.setCategoria(categoria);
-        producto.setPrecio(precio);
+        producto.setPrecio(java.math.BigDecimal.valueOf(precio));
         producto.setImagen(imagen);
         producto.setStock(stock);
         producto.setActivo(true);

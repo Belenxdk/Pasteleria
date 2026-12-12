@@ -1,12 +1,13 @@
 package cl.duoc.pasteleria.dto;
 
+import java.math.BigDecimal;
 import cl.duoc.pasteleria.modelo.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public record OrdenRespuesta(String id, String cliente, String email, String direccion,
-                             LocalDateTime fecha, List<ItemOrden> items, int subtotal,
-                             int descuento, int total, EstadoOrden estado, EstadoPago estadoPago,
+                             LocalDateTime fecha, List<ItemOrden> items, BigDecimal subtotal,
+                             BigDecimal descuento, BigDecimal total, EstadoOrden estado, EstadoPago estadoPago,
                              List<EstadoOrden> siguientesEstados) {
 
     public static OrdenRespuesta de(Orden orden) {

@@ -1,5 +1,6 @@
 package cl.duoc.pasteleria.dto;
 
+import java.math.BigDecimal;
 import cl.duoc.pasteleria.modelo.EstadoPago;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -17,5 +18,5 @@ public record PedidoRequest(
         @NotNull @Schema(description = "UUID nuevo por intento. Reutilícelo al reintentar la misma solicitud.")
         UUID claveSolicitud,
         @PositiveOrZero @Schema(description = "Total mostrado por la cotización, para confirmar que el precio sigue vigente.")
-        Integer totalEsperado
+        BigDecimal totalEsperado
 ) {}

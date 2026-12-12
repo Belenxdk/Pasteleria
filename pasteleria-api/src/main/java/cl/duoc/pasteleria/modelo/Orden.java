@@ -1,5 +1,6 @@
 package cl.duoc.pasteleria.modelo;
 
+import java.math.BigDecimal;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,9 +22,12 @@ public class Orden {
     private String cliente;
     private String email;
     private String direccion;
-    private Integer total;
-    private Integer subtotal;
-    private Integer descuento;
+    @jakarta.persistence.Column(precision = 24, scale = 2)
+    private BigDecimal total;
+    @jakarta.persistence.Column(precision = 24, scale = 2)
+    private BigDecimal subtotal;
+    @jakarta.persistence.Column(precision = 24, scale = 2)
+    private BigDecimal descuento;
     private String estado;
     @Enumerated(EnumType.STRING)
     private EstadoPago estadoPago;
@@ -35,8 +39,8 @@ public class Orden {
     protected Orden() {}
 
     public Orden(String id, Usuario comprador, String direccion, String claveSolicitud, String huellaSolicitud,
-                 EstadoPago estadoPago, LocalDateTime fecha, List<ItemOrden> items, int subtotal,
-                 int descuento, int total) {
+                 EstadoPago estadoPago, LocalDateTime fecha, List<ItemOrden> items, BigDecimal subtotal,
+                 BigDecimal descuento, BigDecimal total) {
         this.id = id;
         this.compradorId = comprador.getId();
         this.usuarioId = comprador.getEmail();
@@ -61,9 +65,9 @@ public class Orden {
     public String getCliente() { return cliente; }
     public String getEmail() { return email; }
     public String getDireccion() { return direccion; }
-    public int getTotal() { return total; }
-    public int getSubtotal() { return subtotal == null ? total : subtotal; }
-    public int getDescuento() { return descuento == null ? 0 : descuento; }
+    public BigDecimal getTotal() { return total; }
+    public BigDecimal getSubtotal() { return subtotal == null ? total : subtotal; }
+    public BigDecimal getDescuento() { return descuento == null ? BigDecimal.ZERO : descuento; }
     public EstadoOrden getEstado() {
         return estado == null || estado.equals("Pendiente") ? EstadoOrden.PENDIENTE : EstadoOrden.valueOf(estado);
     }
