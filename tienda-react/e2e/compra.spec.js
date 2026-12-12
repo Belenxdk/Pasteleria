@@ -159,7 +159,7 @@ test('Registro muestra el RUN inválido y verifica la sesión de una cuenta nuev
   await page.getByRole('button', { name: 'Agregar al carrito' }).click()
   await page.goto('/checkout')
   await expect(page.getByRole('radio', { name: 'Mi dirección' })).toBeChecked()
-  await expect(page.locator('address')).toContainText('Calle Dulce 25')
+  await expect(page.locator('.entrega address')).toContainText('Calle Dulce 25')
   await captura(page, 'checkout-perfil')
   await expect(page.getByLabel('Dirección de entrega')).toHaveCount(0)
   await page.getByLabel('Departamento (opcional)').fill('42')

@@ -4,6 +4,8 @@ import { ingresar, verificarVista } from './fixtures.js'
 
 test('La historia se abre solo por decisión del visitante y se puede cerrar de cinco formas', async ({ page }) => {
   await page.goto('/')
+  const errores = []
+  page.on('pageerror', error => errores.push(error.message))
   const boton = page.getByRole('button', { name: 'Nuestra historia' })
   const panel = page.locator('#historia-panel')
   await expect(panel).toBeHidden()
@@ -22,6 +24,9 @@ test('La historia se abre solo por decisión del visitante y se puede cerrar de 
   await boton.click()
   await panel.getByRole('link').click()
   await expect(page).toHaveURL('/nosotros')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuestra Historia')
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  expect(errores).toEqual([])
 })
 
 test('Búsqueda rápida, filtros combinados y favoritos persistentes', async ({ page }) => {
