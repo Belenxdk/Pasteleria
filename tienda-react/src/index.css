@@ -125,27 +125,6 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
 @media (prefers-reduced-motion: reduce) {
   #root *, #root *::before, #root *::after { transition: none; animation: none; scroll-behavior: auto; }
 }
-.historia-caja {
-  background-color: #fff;
-  border-radius: 12px;
-  padding: 2rem;
-}
-
-.historia-caja img{
-  border-radius: 12px;
-}
-
-.tarjeta-valor{
-  border-radius: 12px;
-  border: 1px solid #efdfd3;
-}
-
-.tarjeta-rosada{
-  border: none;
-  border-radius: 12px;
-  background-color: var(--color-acento-1);
-}
-
 .item-carrito {
   background-color: #fff;
   border-radius: 12px;

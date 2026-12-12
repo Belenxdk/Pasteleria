@@ -27,5 +27,5 @@ img, svg, iframe, .form-control, .form-select { max-width: 100%; }
 @media (max-width: 767.98px) {
   .encabezado .logo { white-space: normal; font-size: 1.15rem; max-width: 70%; margin-right: .25rem; }
   .encabezado .container-fluid { padding-inline: .75rem !important; }
-  .historia-caja, .caja-contacto { padding: 1rem; }
+  .caja-contacto { padding: 1rem; }
 }
