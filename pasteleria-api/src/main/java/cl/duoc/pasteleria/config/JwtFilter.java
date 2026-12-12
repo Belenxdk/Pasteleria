@@ -35,6 +35,7 @@ public class JwtFilter extends OncePerRequestFilter {
             try {
                 Claims datos = jwt.leer(cabecera.substring(7));
                 usuarios.findById(Long.valueOf(datos.getSubject())).filter(Usuario::puedeAutenticarse)
+                        .filter(u -> java.util.Objects.equals(u.getVersionSesion(), datos.get("version", String.class)))
                         .ifPresent(usuario -> {
                             var sesion = new SesionRespuesta(usuario.getId(), usuario.getNombre(), usuario.getEmail(),
                                     usuario.getRol(), datos.getExpiration().toInstant(), usuario.getApellidos(),

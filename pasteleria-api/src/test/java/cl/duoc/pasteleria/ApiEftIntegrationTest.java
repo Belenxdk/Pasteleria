@@ -167,6 +167,20 @@ class ApiEftIntegrationTest {
     }
 
     @Test
+    void renovarRequiereClaveYRevocaElTokenAnterior() throws Exception {
+        var cuenta = cuenta(Rol.CLIENTE);
+        var anterior = login(cuenta);
+        var datos = Map.of("password", claveDePrueba(cuenta));
+        respuesta("POST", "/auth/renovar", null, datos, 401);
+        respuesta("POST", "/auth/renovar", anterior, Map.of("password", UUID.randomUUID().toString()), 400);
+        var nuevo = respuesta("POST", "/auth/renovar", anterior, datos, 200).get("token").asText();
+        assertNotEquals(anterior, nuevo);
+        respuesta("GET", "/auth/me", anterior, null, 401);
+        respuesta("POST", "/auth/renovar", anterior, datos, 401);
+        respuesta("GET", "/auth/me", nuevo, null, 200);
+    }
+
+    @Test
     void jwtValidaFirmaVencimientoRolActualYUsuarioEliminado() throws Exception {
         Usuario cuenta = cuenta(Rol.ADMIN);
         String token = login(cuenta);

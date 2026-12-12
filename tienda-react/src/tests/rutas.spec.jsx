@@ -76,6 +76,21 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
     localStorage.setItem('carrito-mil-sabores', JSON.stringify([{ ...producto, cantidad: 1 }]))
   }
 
+  it('permite renovar con contraseña antes de expirar y vuelve a consultar el perfil', async () => {
+    perfil = { ...cliente, venceEn: new Date(Date.now() + 60000).toISOString() }
+    await iniciarSesion(cliente.email, 'cualquiera')
+    mostrar('/nosotros')
+    await screen.findByLabelText('Contraseña actual')
+    perfil = cliente
+    post.and.resolveTo({ data: { token: 'renovado' } })
+    escribir('Contraseña actual', 'cualquiera')
+    pulsar('Renovar sesión')
+    await waitFor(() => {
+      if (screen.queryByLabelText('Contraseña actual')) throw new Error('La renovación no terminó')
+    })
+    expect(post).toHaveBeenCalledWith('/auth/renovar', { password: 'cualquiera' })
+  })
+
   it('redirecciona al checkout solicitado después de iniciar sesión', async () => {
     cargarCarrito()
     mostrar('/checkout')

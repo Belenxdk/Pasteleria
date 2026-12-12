@@ -23,6 +23,18 @@ public class AuthService {
         this.jwt = jwt;
     }
 
+    @org.springframework.transaction.annotation.Transactional
+    public LoginResponse renovar(Long id, String password) {
+        Usuario usuario = usuarios.bloquearPorId(id).filter(Usuario::puedeAutenticarse)
+                .orElseThrow(CredencialesInvalidasException::new);
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72 ||
+                !encoder.matches(password, usuario.getPassword())) {
+            throw new cl.duoc.pasteleria.error.CampoInvalidoException("password", "Contraseña incorrecta");
+        }
+        usuario.revocarSesiones();
+        return new LoginResponse(jwt.generar(usuario), usuario.getNombre(), usuario.getEmail(), usuario.getRol().name());
+    }
+
     public LoginResponse login(LoginRequest solicitud) {
         if (solicitud.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new CredencialesInvalidasException();

@@ -31,6 +31,7 @@ public class JwtService {
     public String generar(Usuario usuario) {
         Instant ahora = Instant.now();
         return Jwts.builder().issuer(EMISOR).subject(usuario.getId().toString())
+                .claim("version", usuario.getVersionSesion())
                 .issuedAt(Date.from(ahora)).expiration(Date.from(ahora.plusMillis(expiracionMs)))
                 .signWith(clave).compact();
     }

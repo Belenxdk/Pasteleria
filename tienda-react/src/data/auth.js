@@ -76,6 +76,14 @@ export function registrarse({ nombre, email, password, run, apellidos, direccion
   })
 }
 
+export async function renovarSesion(password) {
+  const anterior = obtenerToken()
+  const { data } = await api.post('/auth/renovar', { password })
+  if (!anterior || anterior !== obtenerToken()) return null
+  guardarToken(data.token)
+  return verificarSesion()
+}
+
 export function cerrarSesion() {
   guardarToken(null)
   publicar('anonima')

@@ -50,6 +50,16 @@ public class AuthController {
         return usuarios.registrar(solicitud);
     }
 
+    public record Renovacion(@jakarta.validation.constraints.NotBlank String password) {}
+
+    @PostMapping("/renovar")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Renovar una sesión vigente con la contraseña e invalidar los JWT anteriores")
+    public LoginResponse renovar(@AuthenticationPrincipal SesionRespuesta sesion,
+                                 @RequestBody @Valid Renovacion solicitud) {
+        return servicio.renovar(sesion.id(), solicitud.password());
+    }
+
     @Operation(summary = "Consultar mi sesión", description = "Cualquier rol autenticado. Devuelve identidad, rol vigente en base de datos y vencimiento.")
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponse(responseCode = "200", description = "Sesión vigente")
