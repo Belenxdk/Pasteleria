@@ -1,3 +1,4 @@
+import Carga from '../../components/Carga.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Container } from 'react-bootstrap'
@@ -34,7 +35,7 @@ export default function MisCompras() {
     <h1 className="titulo-tienda">{id ? 'Detalle de mi compra' : 'Mis compras'}</h1>
     {error ? <Alert variant="danger" role="alert">{error}{' '}
       <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => setRevision(n => n + 1)}>Reintentar</button>
-    </Alert> : !datos ? <p role="status">Cargando compras…</p> : id ? <Pedido key={id} orden={datos} detalle />
+    </Alert> : !datos ? <Carga mensaje="Cargando compras…" /> : id ? <Pedido key={id} orden={datos} detalle />
       : datos.length === 0 ? <p>Aún no tienes compras. <Link to="/productos">Ver productos</Link></p>
       : <ul className="lista-compras">
           {datos.map(orden => <li key={orden.id}><Pedido orden={orden} /></li>)}

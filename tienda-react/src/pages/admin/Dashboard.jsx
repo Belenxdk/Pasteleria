@@ -1,3 +1,4 @@
+import Carga from '../../components/Carga.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listarProductos } from '../../servicios/productos.js'
@@ -114,7 +115,7 @@ function Datos({ admin }) {
     {error ? <div className="alert alert-danger" role="alert">
       <p>{error}</p>
       <button className="btn" onClick={() => { avisar(''); revisar(n => n + 1) }}>Reintentar</button>
-    </div> : datos ? <Resumen {...datos} /> : <p role="status">Cargando indicadores…</p>}
+    </div> : datos ? <Resumen {...datos} /> : <Carga mensaje="Cargando indicadores…" />}
   </main>
 }
 

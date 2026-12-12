@@ -1,9 +1,10 @@
+import Carga from '../../components/Carga.jsx'
 import { Link } from 'react-router-dom'
 import useFavoritos from '../../context/useFavoritos.js'
 import { useSesion } from '../../context/SesionContext.jsx'
 import { estaEnOferta } from '../../utils/ofertas.js'
 import { useEffect, useState } from 'react'
-import { Container, Spinner, Alert, Button } from 'react-bootstrap'
+import { Container, Alert, Button } from 'react-bootstrap'
 import Catalogo from '../../components/Catalogo.jsx'
 import { listarProductos } from '../../servicios/productos.js'
 import { mensajeDeError } from '../../servicios/errores.js'
@@ -45,10 +46,7 @@ function Productos({ soloOfertas = false, soloFavoritos = false }) {
             <h1 className="h2 mb-4 text-center">{soloFavoritos ? "Mis favoritos" : soloOfertas ? "Ofertas" : "Nuestros Productos"}</h1>
 
             {cargando || (soloFavoritos && estado === 'verificando') ? (
-                <div className="text-center py-5">
-                    <Spinner animation="border" role="status" />
-                    <p className="mt-2">Cargando productos…</p>
-                </div>
+                <Carga tipo="catalogo" mensaje="Cargando productos…" />
             ) : error ? (
                 <Alert variant="danger">
                     <Alert.Heading>No pudimos cargar los productos</Alert.Heading>

@@ -1,3 +1,4 @@
+import Carga from '../../components/Carga.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, Container, Form } from 'react-bootstrap'
@@ -110,7 +111,7 @@ export default function Checkout() {
   return (
     <Container as="main" className="checkout py-4">
       <h1 className="titulo-tienda">Confirmar compra</h1>
-      {cargando && <p role="status">Consultando los precios y el stock de la tienda…</p>}
+      {cargando && <Carga tipo="checkout" mensaje="Consultando los precios y el stock de la tienda…" />}
       {error && <Alert variant="danger" role="alert">{error}
         <Button type="button" variant="outline-danger" size="sm" className="ms-2"
           disabled={enviando} onClick={() => setRevision(n => n + 1)}>Actualizar cotización</Button>

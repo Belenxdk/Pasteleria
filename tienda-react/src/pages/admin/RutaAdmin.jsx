@@ -1,3 +1,4 @@
+import Carga from '../../components/Carga.jsx'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useSesion } from '../../context/SesionContext.jsx'
 import { verificarSesion } from '../../data/auth.js'
@@ -9,7 +10,7 @@ export default function RutaAdmin({ children, roles = ['ADMIN'] }) {
   if (estado === 'verificando') {
     return <main className="container py-4">
       <h1 className="h2">Verificando sesión</h1>
-      <p role="status">Comprobando los permisos de tu cuenta…</p>
+      <Carga mensaje="Comprobando los permisos de tu cuenta…" />
     </main>
   }
 

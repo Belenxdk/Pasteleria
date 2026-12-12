@@ -1,4 +1,6 @@
-import { useLayoutEffect } from 'react'
+import { lazy, Suspense } from 'react'
+import ScrollRuta from './components/ScrollRuta.jsx'
+import Carga from './components/Carga.jsx'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import Encabezado from './components/Encabezado.jsx'
 import PiePagina from './components/PiePagina.jsx'
@@ -18,21 +20,15 @@ import Contacto from './pages/tienda/Contacto.jsx'
 import Login from './pages/auth/Login.jsx'
 import Registro from './pages/auth/Registro.jsx'
 import RutaAdmin from './pages/admin/RutaAdmin.jsx'
-import Panel from './pages/admin/Panel.jsx'
-import Dashboard from './pages/admin/Dashboard.jsx'
-import ProductosAdmin from './pages/admin/ProductosAdmin.jsx'
-import MensajesAdmin from './pages/admin/MensajesAdmin.jsx'
-import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx'
-import OrdenesAdmin from './pages/admin/OrdenesAdmin.jsx'
 import { CartProvider } from './context/CartContext.jsx'
+const Administracion = lazy(() => import('./pages/admin/Administracion.jsx'))
+
 export default function App() {
   const { pathname } = useLocation()
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname])
   const administracion = /^\/admin(?:\/|$)/i.test(pathname)
   const compradores = ['CLIENTE', 'ADMIN']
   return <SesionProvider><CartProvider>
+    <ScrollRuta />
     {!administracion && <Encabezado />}
     <Routes>
       <Route path="/" element={<Home />} />
@@ -52,13 +48,11 @@ export default function App() {
       <Route path="/contacto" element={<Contacto />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
-      <Route path="/admin" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><Panel /></RutaAdmin>}>
-        <Route index element={<Dashboard />} />
-        <Route path="productos" element={<ProductosAdmin />} />
-        <Route path="mensajes" element={<RutaAdmin><MensajesAdmin /></RutaAdmin>} />
-        <Route path="usuarios" element={<RutaAdmin><UsuariosAdmin /></RutaAdmin>} />
-        <Route path="ordenes" element={<OrdenesAdmin />} />
-      </Route>
+      <Route path="/admin/*" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}>
+        <Suspense fallback={<main className="container py-4"><h1>Administración</h1><Carga /></main>}>
+          <Administracion />
+        </Suspense>
+      </RutaAdmin>} />
       <Route path="*" element={<main className="container py-4"><h1 className="h2">Página no encontrada</h1><Link to="/">Volver al inicio</Link></main>} />
     </Routes>
     {!administracion && <PiePagina />}

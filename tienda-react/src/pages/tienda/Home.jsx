@@ -1,5 +1,6 @@
+import Carga from '../../components/Carga.jsx'
 import { useEffect, useState } from 'react'
-import { Spinner, Alert } from 'react-bootstrap'
+import { Alert } from 'react-bootstrap'
 import Historia from '../../components/Historia.jsx'
 import Portada from '../../components/Portada.jsx'
 import { CarruselProductos } from '../../components/Carrusel.jsx'
@@ -31,7 +32,7 @@ export default function Home() {
   return <main>
     <Portada productos={destacados.slice(0, 3)} />
     {error ? <Alert variant="danger">{error}</Alert> :
-      !catalogo && <div className="text-center py-4"><Spinner role="status" /></div>}
+      !catalogo && <Carga tipo="inicio" mensaje="Cargando productos…" />}
     <CarruselProductos titulo="Nuestros favoritos" productos={destacados} />
     <CarruselProductos titulo="Ofertas" productos={ofertas} />
     <Historia />

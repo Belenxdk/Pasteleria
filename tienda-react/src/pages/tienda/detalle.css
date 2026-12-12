@@ -22,6 +22,7 @@
   justify-self: end;
   max-width: 100%;
   max-height: clamp(30rem, 68vh, 40rem);
+  aspect-ratio: auto 1 / 1;
   width: auto;
   height: auto;
   border-radius: 1.4rem;

@@ -1,6 +1,7 @@
+import Carga from '../../components/Carga.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Alert, Button, Container, Spinner } from 'react-bootstrap'
+import { Alert, Button, Container } from 'react-bootstrap'
 import { listarProductos, obtenerProducto } from '../../servicios/productos.js'
 import { mensajeDeError } from '../../servicios/errores.js'
 import { useCarrito } from '../../context/CartContext.jsx'
@@ -16,7 +17,7 @@ export default function DetalleProducto() {
 
 function Ficha({ id }) {
   const { carrito, agregarAlCarrito } = useCarrito()
-  const [relacionados, setRelacionados] = useState([])
+  const [relacionados, setRelacionados] = useState(null)
   const [producto, setProducto] = useState(null)
   const [error, setError] = useState('')
   const [agregado, setAgregado] = useState(false)
@@ -40,7 +41,7 @@ function Ficha({ id }) {
       const otros = lista.filter(p => p.id !== id && p.activo !== false && p.stock > 0)
       const categoria = otros.filter(p => p.categoria === producto.categoria)
       setRelacionados(categoria.length ? categoria : otros.slice(0, 6))
-    }).catch(() => { /* El catálogo secundario no impide comprar el producto consultado. */ })
+    }).catch(() => { if (vigente) setRelacionados([]) })
     return () => { vigente = false }
   }, [id, producto])
 
@@ -64,7 +65,7 @@ function Ficha({ id }) {
     <Link className="volver" to="/productos"><Icono nombre="atras" size={17} /> Volver a productos</Link>
     {error ? <Alert variant="danger"><h1 className="h2">Producto no disponible</h1>{error}</Alert>
       : !producto ? <div className="py-5 text-center"><h1 className="h2">Detalle de producto</h1>
-        <Spinner role="status" /><p>Cargando producto…</p></div>
+        <Carga tipo="detalle" mensaje="Cargando producto…" /></div>
       : <article className="ficha">
         <img className="detalle-imagen" src={producto.imagen} alt={producto.nombre} />
         <div className="ficha-info">
@@ -105,6 +106,8 @@ function Ficha({ id }) {
           </div>
         </div>
       </article>}
-    <CarruselProductos titulo="También te puede gustar" productos={relacionados} />
+    {producto && !error && (relacionados
+      ? <CarruselProductos titulo="También te puede gustar" productos={relacionados} />
+      : <Carga tipo="inicio" mensaje="Cargando productos relacionados…" />)}
   </Container>
 }

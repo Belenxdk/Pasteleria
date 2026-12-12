@@ -17,6 +17,8 @@ module.exports = function (config) {
       })],
       resolve: { extensions: [".js", ".jsx", ".json"] },
       module: {
+        // Karma sirve un único paquete de pruebas, incluidas las rutas de carga diferida.
+        parser: { javascript: { dynamicImportMode: "eager" } },
         rules: [
           { test: /\.css$/, type: 'asset/source' },
           { test: /\.[jt]sx?$/, include: path.resolve(__dirname, "src"), exclude: path.resolve(__dirname, "src/tests"), use: { loader: "babel-loader", options: { babelrc: false, configFile: false, presets: [["@babel/preset-react", { runtime: "automatic" }]], plugins: ["babel-plugin-istanbul"] } } },
