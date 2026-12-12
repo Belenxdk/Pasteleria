@@ -42,13 +42,10 @@
   border-radius: 24% 0 0 24% / 55% 0 0 55%;
 }
 .foto-portada img {
-  position: absolute;
-  width: 100%;
-  height: calc(100% + 54px);
-  top: -54px;
-  object-fit: cover;
-  object-position: center 26%;
-  transform: translateY(var(--desplazamiento, 0px));
+  object-position: center 18%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .foto-portada img[data-id="torta-chocolate"] { object-position: center top; }
 }
 .etiqueta-portada {
   position: absolute;

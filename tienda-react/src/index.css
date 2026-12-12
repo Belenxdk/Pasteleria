@@ -125,6 +125,15 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
 @media (prefers-reduced-motion: reduce) {
   #root *, #root *::before, #root *::after { transition: none; animation: none; scroll-behavior: auto; }
 }
+.imagen-parallax {
+  position: absolute;
+  inset: var(--reserva-superior, 0) 0 auto;
+  width: 100%;
+  height: calc(100% + var(--recorrido, 0px));
+  object-fit: cover;
+  transform: translateY(var(--desplazamiento, 0px));
+}
+
 .item-carrito {
   background-color: #fff;
   border-radius: 12px;

@@ -60,17 +60,17 @@ function Recorrido() {
 
 export default function Nosotros() {
   return <main className="nosotros">
-    <FondoMovil className="nosotros-portada">
+    <div className="nosotros-portada">
       <div>
         <h1 className="rotulo">Nuestra Historia</h1>
         <p className="lema">Una historia de <em>dulces momentos.</em></p>
         <p>Desde 1950, en Pastelería Mil Sabores acompañamos tus celebraciones con repostería artesanal.</p>
         <a href="#recorrido"><Icono nombre="siguiente" />Recorre nuestra historia</a>
       </div>
-      <div className="nosotros-panorama">
-        <img src="/img/productos/cupcakes.jpg" fetchPriority="high" alt="Cupcakes con crema de chocolate y frutillas" />
-      </div>
-    </FondoMovil>
+      <FondoMovil className="nosotros-panorama">
+        <img className="imagen-parallax" src="/img/productos/cupcakes.jpg" fetchPriority="high" alt="Cupcakes con crema de chocolate y frutillas" />
+      </FondoMovil>
+    </div>
 
     <Recorrido />
 
@@ -90,7 +90,9 @@ export default function Nosotros() {
         <h2>Visión</h2>
         <p>Ser la pastelería artesanal más reconocida de Chile, llevando nuestra tradición a nuevas generaciones de amantes de la repostería.</p>
       </div>
-      <img loading="lazy" src="/img/productos/ChescakedeFrutosRojos.jpg" alt="Cheesecake decorado con frutillas, moras y arándanos" />
+      <FondoMovil centrado className="proposito-foto">
+        <img className="imagen-parallax" loading="lazy" src="/img/productos/ChescakedeFrutosRojos.jpg" alt="Cheesecake decorado con frutillas, moras y arándanos" />
+      </FondoMovil>
     </section>
 
     <section className="invitacion">

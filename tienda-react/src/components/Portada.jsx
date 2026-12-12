@@ -67,7 +67,7 @@ function Diapositivas({ productos }) {
         return <div className="banner" key={p.id} inert={!visible} aria-hidden={!visible}>
           <Mensaje producto={p === primera ? null : p} visible={visible} />
           <div className={decodificada ? "foto-portada" : "foto-portada reserva"}>
-            <img data-id={p.id} src={p.imagen} alt="" fetchPriority={p === primera ? 'high' : 'low'} />
+            <img className="imagen-parallax" data-id={p.id} src={p.imagen} alt="" fetchPriority={p === primera ? 'high' : 'low'} />
             {decodificada && <Link to={'/productos/' + encodeURIComponent(p.id)} className="etiqueta-portada">
               {p.nombre} <strong>{formatearPrecio(p.precio)}</strong>
             </Link>}
