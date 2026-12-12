@@ -21,6 +21,7 @@ public class Orden {
     private String huellaSolicitud;
     private String cliente;
     private String email;
+    @Column(length = 900)
     private String direccion;
     @jakarta.persistence.Column(precision = 24, scale = 2)
     private BigDecimal total;
@@ -44,7 +45,7 @@ public class Orden {
         this.id = id;
         this.compradorId = comprador.getId();
         this.usuarioId = comprador.getEmail();
-        this.cliente = comprador.getNombre();
+        this.cliente = comprador.getNombre() + (comprador.getApellidos() == null ? "" : " " + comprador.getApellidos());
         this.email = comprador.getEmail();
         this.direccion = direccion;
         this.claveSolicitud = claveSolicitud;

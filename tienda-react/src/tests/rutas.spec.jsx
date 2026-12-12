@@ -146,11 +146,13 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
       mostrar('/checkout')
       await screen.findByLabelText('Dirección de entrega')
       escribir('Dirección de entrega', 'Calle Dulce 25')
+      escribir('Región', 'Valparaíso')
+      escribir('Comuna', 'Valparaíso')
       escribir('Resultado del pago simulado', pago)
       pulsar('Confirmar compra')
       await titulo(pago === 'APROBADO' ? '¡Compra realizada!' : 'Pago simulado rechazado')
       expect(post).toHaveBeenCalledWith('/ordenes', jasmine.objectContaining({
-        direccion: 'Calle Dulce 25', totalEsperado: 9000, pagoSimulado: pago,
+        direccion: 'Calle Dulce 25, Valparaíso, Valparaíso', totalEsperado: 9000, pagoSimulado: pago,
         items: [{ productoId: 'torta', cantidad: 1 }], claveSolicitud: jasmine.any(String),
       }))
       await waitFor(() => expect(JSON.parse(localStorage.getItem('carrito-mil-sabores')).length)

@@ -145,6 +145,9 @@ class ApiEftIntegrationTest {
         var cuenta = usuarios.findByEmail(registro.get("email").toString()).orElseThrow();
         assertNull(cuenta.getFechaNacimiento());
         assertEquals("Valparaíso", cuenta.getComuna());
+        var perfil = respuesta("GET", "/auth/me", alta.get("token").asText(), null, 200);
+        assertEquals("Valparaíso", perfil.get("region").asText());
+        assertEquals("Calle Dulce 25", perfil.get("direccion").asText());
         assertNotEquals(registro.get("password"), cuenta.getPassword());
         assertTrue(encoder.matches(registro.get("password").toString(), cuenta.getPassword()));
         respuesta("POST", "/auth/registro", null, registro, 409);

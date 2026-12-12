@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Schema(description = "Solicitud de pago simulado. El servidor calcula el precio y obtiene el comprador de la sesión.")
 public record PedidoRequest(
-        @NotBlank(message = "La dirección de entrega es obligatoria") @Size(max = 150)
+        @NotBlank(message = "La dirección de entrega es obligatoria") @Size(max = 900)
         @Schema(example = "Calle Dulce 25, Santiago") String direccion,
         @NotEmpty @Size(max = 100) List<@NotNull @Valid LineaPedido> items,
         @NotNull @Schema(allowableValues = {"APROBADO", "RECHAZADO"}, example = "APROBADO")

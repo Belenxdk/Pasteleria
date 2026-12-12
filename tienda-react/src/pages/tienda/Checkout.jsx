@@ -7,13 +7,31 @@ import { cotizarOrden, enviarOrden, recuperarIntento } from '../../servicios/ord
 import { mensajeDeError } from '../../servicios/errores.js'
 import { armarItemsOrden } from '../../utils/carrito.js'
 import { cerrarIntento, guardarIntento, leerIntento } from '../../utils/intentoCompra.js'
+import Ubicacion from '../../components/Ubicacion.jsx'
 import { DesgloseOrden } from '../../components/DetalleOrden.jsx'
 
 export default function Checkout() {
   const { carrito, vaciarCarrito } = useCarrito()
   const { usuario } = useSesion()
   const navegar = useNavigate()
-  const [direccion, setDireccion] = useState('')
+  const registrada = Boolean(usuario.direccion && usuario.region && usuario.comuna)
+  const [usarPerfil, setUsarPerfil] = useState(registrada)
+  const [calle, setCalle] = useState(usuario.direccion || '')
+  const [zona, setZona] = useState({ region: usuario.region || '', comuna: usuario.comuna || '' })
+  const [depto, setDepto] = useState('')
+  const [indicaciones, setIndicaciones] = useState('')
+  const direccion = [calle.trim(), depto.trim() && 'Depto. ' + depto.trim(), zona.comuna,
+    zona.region, indicaciones.trim()].filter(Boolean).join(', ')
+  const completa = Boolean(calle.trim() && zona.region && zona.comuna)
+
+  function elegirDireccion(e) {
+    const perfil = e.target.value === 'perfil'
+    setUsarPerfil(perfil)
+    setCalle(perfil ? usuario.direccion : '')
+    setZona(perfil ? { region: usuario.region, comuna: usuario.comuna } : { region: '', comuna: '' })
+    setDepto('')
+    setIndicaciones('')
+  }
   const [pagoSimulado, setPagoSimulado] = useState('APROBADO')
   const [cotizacion, setCotizacion] = useState(null)
   const [error, setError] = useState('')
@@ -64,7 +82,7 @@ export default function Checkout() {
 
   async function confirmar(evento) {
     evento.preventDefault()
-    if (ocupado.current || !cotizacion || !direccion.trim()) return
+    if (ocupado.current || !cotizacion || !completa) return
     ocupado.current = true
     setEnviando(true)
     setError('')
@@ -102,10 +120,29 @@ export default function Checkout() {
       {cotizacion && <>
         <DesgloseOrden orden={cotizacion} />
         <Form onSubmit={confirmar}>
+          <p className="text-break">{usuario.nombre} {usuario.apellidos} · {usuario.email}</p>
+          {registrada && <Form.Group className="mb-3" controlId="opcion-entrega">
+            <Form.Label>Entrega a domicilio</Form.Label>
+            <Form.Select value={usarPerfil ? 'perfil' : 'otra'} onChange={elegirDireccion}>
+              <option value="perfil">Mi dirección registrada</option>
+              <option value="otra">Otra dirección</option>
+            </Form.Select>
+          </Form.Group>}
           <Form.Group className="mb-3" controlId="direccion-entrega">
             <Form.Label>Dirección de entrega</Form.Label>
-            <Form.Control type="text" value={direccion} onChange={e => setDireccion(e.target.value)}
-              placeholder="Calle, número y comuna" maxLength={150} autoComplete="street-address" required />
+            <Form.Control type="text" value={calle} readOnly={usarPerfil} onChange={e => setCalle(e.target.value)}
+              placeholder="Calle y número" maxLength={300} autoComplete="street-address" required />
+          </Form.Group>
+          {usarPerfil ? <p>{zona.comuna}, {zona.region}</p> :
+            <Ubicacion obligatorio datos={zona} cambiar={({ target: { name, value } }) =>
+              setZona(prev => ({ ...prev, [name]: value, ...(name === 'region' ? { comuna: '' } : {}) }))} />}
+          <Form.Group className="mb-3" controlId="departamento">
+            <Form.Label>Departamento (opcional)</Form.Label>
+            <Form.Control maxLength={50} value={depto} onChange={e => setDepto(e.target.value)} />
+          </Form.Group>
+          <Form.Group className="mb-3" controlId="indicaciones">
+            <Form.Label>Indicaciones para la entrega (opcional)</Form.Label>
+            <Form.Control as="textarea" maxLength={300} value={indicaciones} onChange={e => setIndicaciones(e.target.value)} />
           </Form.Group>
           <Form.Group className="mb-3" controlId="pago-simulado">
             <Form.Label>Resultado del pago simulado</Form.Label>
@@ -117,7 +154,7 @@ export default function Checkout() {
           </Form.Group>
           <div className="d-flex flex-wrap justify-content-center gap-2">
             <Button as={Link} to="/carrito" className="btn-agregar">Volver al carrito</Button>
-            <Button type="submit" className="btn-primario" disabled={enviando || !direccion.trim()}>
+            <Button type="submit" className="btn-primario" disabled={enviando || !completa}>
               {enviando ? 'Procesando…' : 'Confirmar compra'}
             </Button>
           </div>

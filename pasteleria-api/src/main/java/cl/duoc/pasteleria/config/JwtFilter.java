@@ -37,7 +37,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 usuarios.findById(Long.valueOf(datos.getSubject())).filter(Usuario::puedeAutenticarse)
                         .ifPresent(usuario -> {
                             var sesion = new SesionRespuesta(usuario.getId(), usuario.getNombre(), usuario.getEmail(),
-                                    usuario.getRol(), datos.getExpiration().toInstant());
+                                    usuario.getRol(), datos.getExpiration().toInstant(), usuario.getApellidos(),
+                                    usuario.getDireccion(), usuario.getRegion(), usuario.getComuna());
                             var autenticacion = UsernamePasswordAuthenticationToken.authenticated(
                                     sesion, null, List.of(new SimpleGrantedAuthority("ROLE_" + sesion.rol())));
                             SecurityContextHolder.getContext().setAuthentication(autenticacion);
