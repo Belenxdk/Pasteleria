@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { ingresar, verificarVista } from './fixtures.js'
+import { apiLogin, ingresar, verificarVista } from './fixtures.js'
 
 test('La historia se abre solo por decisión del visitante y se puede cerrar de cinco formas', async ({ page }) => {
   await page.goto('/')
@@ -57,7 +57,21 @@ test('Nosotros permite recorrer la historia con teclado y continuar hacia produc
   await expect(page).toHaveURL('/contacto')
 })
 
-test('Búsqueda rápida, filtros combinados y favoritos persistentes', async ({ page }) => {
+test('Búsqueda rápida, filtros combinados y favoritos persistentes', async ({ page, request }) => {
+  // La base H2 recién iniciada no tiene ofertas. No depender del orden de compra.spec.js.
+  const url = `${process.env.EFT_API_URL}/productos/cupcakes`
+  const producto = await (await request.get(url)).json()
+  const headers = { Authorization: `Bearer ${await apiLogin(request, 'ADMIN')}` }
+  const actualizar = data => request.put(url, { headers, data })
+  await expect(await actualizar({ ...producto, precioAnterior: producto.precio + 500 })).toBeOK()
+  try {
+    await comprobarFavoritos(page, producto.nombre)
+  } finally {
+    await expect(await actualizar(producto)).toBeOK()
+  }
+})
+
+async function comprobarFavoritos(page, nombre) {
   await page.goto('/productos')
   const busqueda = page.getByLabel('Buscar productos')
   const tarjetas = page.locator('.tarjeta-producto')
@@ -71,9 +85,9 @@ test('Búsqueda rápida, filtros combinados y favoritos persistentes', async ({ 
   await expect(page.getByLabel('En oferta')).toBeChecked()
   await page.getByLabel('En stock').click()
   await expect(page.getByLabel('En stock')).toBeChecked()
-  await expect(tarjetas.first().locator('.sello')).toHaveText('Oferta')
-  const favorito = tarjetas.first().locator('.favorito')
-  const nombre = await tarjetas.first().locator('.card-title').textContent()
+  const oferta = tarjetas.filter({ hasText: nombre })
+  await expect(oferta.locator('.sello')).toHaveText('Oferta')
+  const favorito = oferta.locator('.favorito')
   await favorito.click()
   await page.reload()
   await expect(favorito).toHaveAttribute('aria-pressed', 'true')
@@ -83,7 +97,7 @@ test('Búsqueda rápida, filtros combinados y favoritos persistentes', async ({ 
   await expect(tarjetas.first()).toContainText(nombre)
   await favorito.click()
   await expect(page.getByText('Guarda aquí tus favoritos')).toBeVisible()
-})
+}
 
 test('El perfil admite nombres largos, se cierra y respeta los roles', async ({ page, request }) => {
   const nombre = 'A'.repeat(50)
