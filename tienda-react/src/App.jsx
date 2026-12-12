@@ -36,6 +36,7 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/productos" element={<Productos />} />
       <Route path="/productos/:id" element={<DetalleProducto />} />
+      <Route path="/favoritos" element={<Productos soloFavoritos />} />
       <Route path="/ofertas" element={<Productos soloOfertas />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:id" element={<BlogDetalle />} />

@@ -217,3 +217,24 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
 .lista-contacto li {
   margin-bottom: 0.75rem;
 }
+
+.favorito, .sello, .aviso-bolsa:not(:empty) {
+  position: absolute; z-index: 1; border-radius: 2rem; font-weight: bold;
+}
+.favorito {
+  display: grid; place-items: center; top: .8rem; right: .8rem; width: 42px; height: 42px;
+  background: #fffaf4; border: 1px solid #f1ded9; color: #763343; transition: background-color .18s, transform .18s;
+}
+.favorito:hover { background: #ffe3eb; transform: scale(1.06); }
+.favorito[aria-pressed=true] svg { fill: currentColor; color: #aa3156; }
+.sello { top: 1rem; left: .85rem; padding: .35rem .8rem; background: #87334c; color: white; font-size: .8rem; }
+.sello.agotado { background: #4d3830; }
+.aviso-bolsa:empty { display: none; }
+.aviso-bolsa:not(:empty) {
+  right: 1rem; bottom: 4.6rem; font-size: .85rem; padding: .45rem .85rem; background: #365f4b; color: white;
+  pointer-events: none; animation: aviso-bolsa 1.3s both;
+}
+@keyframes aviso-bolsa {
+  from, to { transform: translateY(4px); opacity: 0; }
+  15%, 85% { transform: translateY(0); opacity: 1; }
+}

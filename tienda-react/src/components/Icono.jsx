@@ -1,4 +1,5 @@
 const trazos = {
+  corazon: 'M12 21 3.8 13C-2 6 6 0 12 6 18 0 26 6 20.2 13Z',
   buscar: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   copiar: 'M9 9h12v12H9zM5 15H3V3h12v2',
   reloj: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
