@@ -261,3 +261,22 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
   .carrito span { min-width: 1.15rem; padding: .05rem .2rem; }
   .encabezado .navbar-toggler { padding-inline: .24rem; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #root > main.container, .area-panel main, .portada, .productos-destacados.visible,
+  .editor .modal-content, .sin-resultados {
+    animation: entrada-contenido .21s ease-out;
+  }
+  .tarjeta-producto { transition: border-color .18s; }
+  .tarjeta-producto:hover { border-color: #d5ada2; }
+  .carga i, .carga-titulo { animation: pulso 1.3s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor *, .lateral, .lateral * { animation: none; transition: none; }
+  .foto-producto:hover .imagen-producto, .favorito:hover { transform: none; }
+}
+@keyframes entrada-contenido {
+  from { opacity: .3; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulso { to { opacity: .5; } }

@@ -5,10 +5,23 @@ import './carrusel.css'
 
 // La posición se obtiene del desplazamiento real, también al deslizar con el dedo.
 export default function Carrusel({ titulo, nombre, children, portada = false }) {
+  const seccion = useRef(null)
   const pista = useRef(null)
   const lista = useId()
   const [actual, setActual] = useState(0)
   const [posiciones, setPosiciones] = useState([0])
+
+  useEffect(() => {
+    if (portada) return
+    const el = seccion.current
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return
+      el.classList.add('visible')
+      observador.disconnect()
+    }, { rootMargin: '0px 0px 32px' })
+    observador.observe(el)
+    return () => observador.disconnect()
+  }, [portada])
 
   useEffect(() => {
     const el = pista.current
@@ -40,7 +53,7 @@ export default function Carrusel({ titulo, nombre, children, portada = false }) 
   }
 
   const ultimo = posiciones.length - 1
-  return <section aria-label={nombre} aria-roledescription="carrusel"
+  return <section ref={seccion} aria-label={nombre} aria-roledescription="carrusel"
     className={portada ? 'carrusel portada' : 'carrusel productos-destacados'}>
     {titulo && <h2>{titulo}</h2>}
     <div ref={pista} id={lista} className="pista">{children}</div>
