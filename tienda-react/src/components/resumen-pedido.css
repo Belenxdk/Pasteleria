@@ -1,0 +1,35 @@
+.panel-tienda {
+  background: #fffdf9;
+  border: 1px solid #ecddcf;
+  border-radius: 1.25rem;
+  padding: clamp(1.05rem, 2.2vw, 2rem);
+  min-width: 0;
+}
+.panel-tienda h2 { font: 600 1.55rem/1.2 Georgia, serif; margin-bottom: 1.2rem; color: #502b24; }
+.resumen-pedido ul { list-style: none; padding: 0; margin: 0; }
+.resumen-pedido li, .resumen-pedido dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+.resumen-pedido li { border-bottom: 1px solid #eadcd1; padding: .95rem 0; }
+.resumen-pedido li:first-child { padding-top: 0; }
+.resumen-pedido img { object-fit: cover; border-radius: .65rem; }
+.resumen-pedido li div { flex: 1; }
+.resumen-pedido small { display: block; color: #785c52; margin-top: .15rem; }
+.resumen-pedido dl { margin: 1rem 0 0; }
+.resumen-pedido dt { font-weight: 400; }
+.resumen-pedido dd { margin: 0; font-weight: 700; }
+.resumen-pedido dl div { margin-top: .45rem; }
+.resumen-pedido dl div:last-child {
+  border-top: 1px solid #eadcd1;
+  padding-top: .95rem;
+  margin-top: 1rem;
+  font-size: 1.35rem;
+}
+.resumen-pedido dl div:last-child dt { font-weight: 700; }
+@media (max-width: 400px) {
+  .resumen-pedido img { width: 44px; height: 52px; }
+  .resumen-pedido li { gap: .5rem; font-size: .92rem; }
+}

@@ -8,7 +8,9 @@ import { mensajeDeError } from '../../servicios/errores.js'
 import { armarItemsOrden } from '../../utils/carrito.js'
 import { cerrarIntento, guardarIntento, leerIntento } from '../../utils/intentoCompra.js'
 import Ubicacion from '../../components/Ubicacion.jsx'
-import { DesgloseOrden } from '../../components/DetalleOrden.jsx'
+import Icono from '../../components/Icono.jsx'
+import ResumenPedido from '../../components/ResumenPedido.jsx'
+import './checkout.css'
 
 export default function Checkout() {
   const { carrito, vaciarCarrito } = useCarrito()
@@ -16,22 +18,20 @@ export default function Checkout() {
   const navegar = useNavigate()
   const registrada = Boolean(usuario.direccion && usuario.region && usuario.comuna)
   const [usarPerfil, setUsarPerfil] = useState(registrada)
-  const [calle, setCalle] = useState(usuario.direccion || '')
-  const [zona, setZona] = useState({ region: usuario.region || '', comuna: usuario.comuna || '' })
-  const [depto, setDepto] = useState('')
-  const [indicaciones, setIndicaciones] = useState('')
+  const [otraCalle, setOtraCalle] = useState(registrada ? '' : usuario.direccion || '')
+  const [otraZona, setOtraZona] = useState({ region: '', comuna: '' })
+  const calle = usarPerfil ? usuario.direccion : otraCalle
+  const zona = usarPerfil ? usuario : otraZona
+  const [extras, setExtras] = useState({ perfil: {}, otra: {} })
+  const opcion = usarPerfil ? 'perfil' : 'otra'
+  const { depto = '', indicaciones = '' } = extras[opcion]
+  function cambiarExtra({ target: { name, value } }) {
+    setExtras(prev => ({ ...prev, [opcion]: { ...prev[opcion], [name]: value } }))
+  }
   const direccion = [calle.trim(), depto.trim() && 'Depto. ' + depto.trim(), zona.comuna,
     zona.region, indicaciones.trim()].filter(Boolean).join(', ')
   const completa = Boolean(calle.trim() && zona.region && zona.comuna)
 
-  function elegirDireccion(e) {
-    const perfil = e.target.value === 'perfil'
-    setUsarPerfil(perfil)
-    setCalle(perfil ? usuario.direccion : '')
-    setZona(perfil ? { region: usuario.region, comuna: usuario.comuna } : { region: '', comuna: '' })
-    setDepto('')
-    setIndicaciones('')
-  }
   const [pagoSimulado, setPagoSimulado] = useState('APROBADO')
   const [cotizacion, setCotizacion] = useState(null)
   const [error, setError] = useState('')
@@ -108,8 +108,8 @@ export default function Checkout() {
   }
 
   return (
-    <Container as="main" className="py-4">
-      <h1 className="h2 text-center mb-4">Confirmar compra</h1>
+    <Container as="main" className="checkout py-4">
+      <h1 className="titulo-tienda">Confirmar compra</h1>
       {cargando && <p role="status">Consultando los precios y el stock de la tienda…</p>}
       {error && <Alert variant="danger" role="alert">{error}
         <Button type="button" variant="outline-danger" size="sm" className="ms-2"
@@ -117,49 +117,60 @@ export default function Checkout() {
       </Alert>}
       {!cargando && !error && carrito.length === 0 &&
         <Alert variant="info">Tu carrito está vacío. <Link to="/productos">Ver productos</Link></Alert>}
-      {cotizacion && <>
-        <DesgloseOrden orden={cotizacion} />
-        <Form onSubmit={confirmar}>
-          <p className="text-break">{usuario.nombre} {usuario.apellidos} · {usuario.email}</p>
-          {registrada && <Form.Group className="mb-3" controlId="opcion-entrega">
-            <Form.Label>Entrega a domicilio</Form.Label>
-            <Form.Select value={usarPerfil ? 'perfil' : 'otra'} onChange={elegirDireccion}>
-              <option value="perfil">Mi dirección registrada</option>
-              <option value="otra">Otra dirección</option>
-            </Form.Select>
-          </Form.Group>}
-          <Form.Group className="mb-3" controlId="direccion-entrega">
-            <Form.Label>Dirección de entrega</Form.Label>
-            <Form.Control type="text" value={calle} readOnly={usarPerfil} onChange={e => setCalle(e.target.value)}
-              placeholder="Calle y número" maxLength={300} autoComplete="street-address" required />
-          </Form.Group>
-          {usarPerfil ? <p>{zona.comuna}, {zona.region}</p> :
-            <Ubicacion obligatorio datos={zona} cambiar={({ target: { name, value } }) =>
-              setZona(prev => ({ ...prev, [name]: value, ...(name === 'region' ? { comuna: '' } : {}) }))} />}
+      {cotizacion && <Form onSubmit={confirmar} className="checkout-grid">
+        <fieldset className="panel-tienda entrega" disabled={enviando}>
+          <legend>Entrega a domicilio</legend>
+          <p className="comprador"><strong>{usuario.nombre} {usuario.apellidos}</strong> · {usuario.email}</p>
+          <div className="direcciones">
+            {[true, false].map(perfil => <label key={String(perfil)} className="opcion-entrega">
+              <input type="radio" name="entrega" checked={usarPerfil === perfil}
+                disabled={perfil && !registrada} onChange={() => setUsarPerfil(perfil)}
+                aria-label={perfil ? 'Mi dirección' : 'Otra dirección'} />
+              <Icono nombre={perfil ? 'casa' : 'ubicacion'} size={23} />
+              <strong>{perfil ? 'Mi dirección' : 'Otra dirección'}</strong>
+              {perfil && !registrada && <small>Sin dirección guardada</small>}
+            </label>)}
+          </div>
+          {usarPerfil ? <address>
+            <strong>{usuario.direccion}</strong><br />{usuario.comuna}, {usuario.region}
+          </address> : <>
+            <Form.Group className="mb-3" controlId="direccion-entrega">
+              <Form.Label>Dirección de entrega</Form.Label>
+              <Form.Control value={otraCalle} onChange={e => setOtraCalle(e.target.value)}
+                placeholder="Calle y número" maxLength={300} autoComplete="street-address" required />
+            </Form.Group>
+            <div className="zona-entrega">
+              <Ubicacion obligatorio datos={otraZona} cambiar={({ target: { name, value } }) =>
+                setOtraZona(prev => ({ ...prev, [name]: value, ...(name === 'region' ? { comuna: '' } : {}) }))} />
+            </div>
+          </>}
           <Form.Group className="mb-3" controlId="departamento">
             <Form.Label>Departamento (opcional)</Form.Label>
-            <Form.Control maxLength={50} value={depto} onChange={e => setDepto(e.target.value)} />
+            <Form.Control name="depto" maxLength={50} value={depto} onChange={cambiarExtra} autoComplete="address-line2" />
           </Form.Group>
-          <Form.Group className="mb-3" controlId="indicaciones">
+          <Form.Group controlId="indicaciones">
             <Form.Label>Indicaciones para la entrega (opcional)</Form.Label>
-            <Form.Control as="textarea" maxLength={300} value={indicaciones} onChange={e => setIndicaciones(e.target.value)} />
+            <Form.Control as="textarea" name="indicaciones" rows={2} maxLength={300} value={indicaciones} onChange={cambiarExtra} />
           </Form.Group>
-          <Form.Group className="mb-3" controlId="pago-simulado">
-            <Form.Label>Resultado del pago simulado</Form.Label>
-            <Form.Select value={pagoSimulado} onChange={e => setPagoSimulado(e.target.value)} aria-describedby="ayuda-pago">
-              <option value="APROBADO">Aprobar pago</option>
-              <option value="RECHAZADO">Rechazar pago</option>
-            </Form.Select>
-            <Form.Text id="ayuda-pago">Simulación académica. No ingreses datos bancarios.</Form.Text>
-          </Form.Group>
-          <div className="d-flex flex-wrap justify-content-center gap-2">
-            <Button as={Link} to="/carrito" className="btn-agregar">Volver al carrito</Button>
-            <Button type="submit" className="btn-primario" disabled={enviando || !completa}>
+        </fieldset>
+        <div className="checkout-lateral">
+          <ResumenPedido orden={cotizacion} carrito={carrito} />
+          <section className="panel-tienda">
+            <Form.Group className="mb-3" controlId="pago-simulado">
+              <Form.Label>Resultado del pago simulado</Form.Label>
+              <Form.Select disabled={enviando} value={pagoSimulado} onChange={e => setPagoSimulado(e.target.value)} aria-describedby="ayuda-pago">
+                <option value="APROBADO">Aprobar pago</option>
+                <option value="RECHAZADO">Rechazar pago</option>
+              </Form.Select>
+              <Form.Text id="ayuda-pago">Simulación académica. No ingreses datos bancarios.</Form.Text>
+            </Form.Group>
+            <Button type="submit" className="btn-primario w-100" disabled={enviando || !completa}>
               {enviando ? 'Procesando…' : 'Confirmar compra'}
             </Button>
-          </div>
-        </Form>
-      </>}
+            <Link to="/carrito" className="volver mt-3"><Icono nombre="atras" size={16} /> Volver al carrito</Link>
+          </section>
+        </div>
+      </Form>}
     </Container>
   )
 }
