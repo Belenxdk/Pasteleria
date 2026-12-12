@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icono from './Icono.jsx';
 import { useCarrito } from '../context/CartContext.jsx';
 import { useSesion } from "../context/SesionContext.jsx";
@@ -6,6 +7,7 @@ import { Navbar, Nav, Container, Button } from "react-bootstrap";
 import { cerrarSesion } from "../data/auth.js";
 
 function Encabezado() {
+    const [abierto, setAbierto] = useState(false);
     const { cantidad } = useCarrito();
     const { usuario: sesion } = useSesion();
     const navegar = useNavigate();
@@ -13,17 +15,20 @@ function Encabezado() {
     const puedeAdministrar = sesion?.rol === "ADMIN" || sesion?.rol === "VENDEDOR";
 
     function salir() {
+        setAbierto(false);
         cerrarSesion();
         navegar("/");
     }
 
     return (
-        <Navbar as="nav" aria-label="Navegación principal" bg="white" expand="xl" sticky="top" className="encabezado" collapseOnSelect>
+        <Navbar as="nav" aria-label="Navegación principal" bg="white" expand="xl" sticky="top" className="encabezado"
+            expanded={abierto} onToggle={setAbierto}
+            onClick={e => { if (e.target.closest('a')) setAbierto(false); }}>
             <Container fluid className="px-4">
                 <Navbar.Brand as={Link} to="/" className="logo">
                     Pastelería <span>Mil Sabores</span>
                 </Navbar.Brand>
-                <Navbar.Toggle aria-controls="menu-principal" label="Abrir o cerrar menú" />
+                <Navbar.Toggle aria-expanded={abierto} aria-controls="menu-principal" label="Abrir o cerrar menú" />
                 <Navbar.Collapse id="menu-principal">
                     <Nav className="mx-auto">
                         <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>
