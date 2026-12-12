@@ -244,6 +244,47 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
     expect(screen.queryByRole('link', { name: 'Administrar usuarios' })).toBeNull()
   })
 
+  it('distingue bandeja vacía, mensajes y error de lectura', async () => {
+    await sesion('ADMIN')
+    get.and.resolveTo({ data: [] })
+    const vacia = mostrar('/admin/mensajes')
+    await screen.findByText('No hay mensajes.')
+    vacia.unmount()
+    get.and.resolveTo({ data: [{ id: 8, nombre: 'Ana', mensaje: 'Pedido especial', fecha: '2026-11-08' }] })
+    const llena = mostrar('/admin/mensajes')
+    await screen.findByText('Pedido especial')
+    expect(screen.getByText('Sin asunto')).toBeTruthy()
+    llena.unmount()
+    get.and.rejectWith(new Error())
+    mostrar('/admin/mensajes')
+    await screen.findByText('No se pudieron cargar los mensajes.')
+  })
+
+  it('valida la ubicación, crea un vendedor y elimina una cuenta ajena', async () => {
+    await sesion('ADMIN')
+    get.and.resolveTo({ data: [{ ...cliente, id: 72 }] })
+    spyOn(window, 'confirm').and.returnValue(true)
+    const eliminar = spyOn(api, 'delete').and.resolveTo({})
+    mostrar('/admin/usuarios')
+    await titulo('Administración de usuarios')
+    for (const [campo, valor] of [
+      ['RUN sin puntos ni guion', '123456785'], ['Nombre', 'Ana'], ['Apellidos', 'Prueba'],
+      ['Dirección', 'Calle 25'], ['Correo electrónico', 'ana@example.org'], ['Contraseña', 'cualquiera'],
+      ['Rol', 'VENDEDOR'], ['Región', 'Valparaíso'], ['Comuna', 'Valparaíso'],
+    ]) escribir(campo, valor)
+    pulsar('Crear usuario')
+    await screen.findByText(/Usa un correo/)
+    escribir('Correo electrónico', 'ana@duoc.cl')
+    pulsar('Crear usuario')
+    await screen.findByText('Usuario creado correctamente.')
+    expect(post).toHaveBeenCalledWith('/usuarios', jasmine.objectContaining({
+      rol: 'VENDEDOR', region: 'Valparaíso', comuna: 'Valparaíso',
+    }))
+    pulsar('Eliminar')
+    await screen.findByText('Usuario eliminado correctamente.')
+    expect(eliminar).toHaveBeenCalledWith('/usuarios/72')
+  })
+
   it('permite editar usuarios y envía la fecha al servicio administrativo', async () => {
     await sesion('ADMIN')
     const otra = { ...cliente, id: 123, nombre: 'Cuenta de prueba', apellidos: 'Prueba',
