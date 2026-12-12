@@ -3,7 +3,19 @@
   background: #fae4df;
   color: #502b24;
 }
-.portada .pista { grid-auto-columns: 100%; }
+.portada .pista {
+  grid-template-columns: 100%;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.portada .banner { grid-area: 1 / 1; transition: opacity .24s ease; }
+.portada .banner[inert] { opacity: 0; pointer-events: none; }
+.portada .reserva { background: #f5dcd6; }
+.portada .reserva img { visibility: hidden; }
+.portada .foto-portada { grid-column: 2; }
+@media (max-width: 760px) {
+  .portada .foto-portada { grid-column: 1; }
+}
 .banner {
   display: grid;
   grid-template-columns: 48% 52%;

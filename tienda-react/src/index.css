@@ -263,7 +263,7 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #root > main.container, .area-panel main, .portada, .productos-destacados.visible,
+  #root > main.container, .area-panel main, .productos-destacados.visible,
   .editor .modal-content, .sin-resultados {
     animation: entrada-contenido .21s ease-out;
   }
