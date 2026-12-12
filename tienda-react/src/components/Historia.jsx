@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './historia.css'
 import Icono from './Icono.jsx'
@@ -8,7 +8,7 @@ export default function Historia() {
   const zona = useRef(null)
   const sello = useRef(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!abierto) return
     const inicio = window.scrollY
     function fuera(e) {

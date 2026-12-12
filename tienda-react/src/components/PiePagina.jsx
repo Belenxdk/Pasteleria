@@ -3,6 +3,8 @@ import { useSesion } from '../context/SesionContext.jsx'
 import Icono from './Icono.jsx'
 import './pie.css'
 
+const anio = new Date().getFullYear()
+
 function volverArriba() {
   const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   document.querySelector('.encabezado .logo')?.focus({ preventScroll: true })
@@ -55,7 +57,7 @@ export default function PiePagina({ perfil }) {
       </section>
     </div>
     <div className="pie-cierre">
-      <small>© {new Date().getFullYear()} Pastelería Mil Sabores</small>
+      <small>© {anio} Pastelería Mil Sabores</small>
       <button type="button" onClick={volverArriba} aria-label="Volver arriba">
         <span>Volver arriba</span><Icono nombre="arriba" size={19} />
       </button>
