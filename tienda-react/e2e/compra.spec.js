@@ -57,8 +57,12 @@ test('Compra real en navegador, rechazo, historial propio y cambio de estado', a
   await expect(page.getByText('Intento sin cargo')).toBeVisible()
   const enlaceDetalle = page.getByRole('link', { name: `Ver detalle de la orden ${aprobada.id.slice(0, 8)}` })
   await expect(enlaceDetalle).toBeVisible()
+  await expect(page.locator('.rechazado .seguimiento')).toHaveCount(0)
+  await expect(page.locator('.seguimiento [aria-current="step"]').first()).toHaveText('Pendiente')
   await captura(page, '02-historial-movil')
   await enlaceDetalle.click()
+  await expect(page.getByRole('heading', { name: 'Detalle de mi compra' })).toBeVisible()
+  await expect(page.getByText('#' + aprobada.id.slice(0, 8))).toBeVisible()
   await expect(page.getByText('Av. Dulce 25, Santiago')).toBeVisible()
   await verificarVista(page)
 
@@ -75,7 +79,12 @@ test('Compra real en navegador, rechazo, historial propio y cambio de estado', a
     await contexto.close()
   }
   await page.reload()
-  await expect(page.getByText('En preparación')).toBeVisible()
+  await expect(page.locator('.seguimiento [aria-current="step"]')).toHaveText('En preparación')
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: /Copiar UUID/ }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(aprobada.id)
+  await page.setViewportSize({ width: 1280, height: 850 })
+  await captura(page, 'detalle-pedido')
 })
 
 test('Modificar sessionStorage no habilita administración y un JWT inválido cierra la sesión', async ({ page }) => {

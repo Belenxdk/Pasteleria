@@ -1,0 +1,72 @@
+.mis-compras { width: min(100%, 920px); padding-block: 2rem; }
+.mis-compras > .volver { margin-bottom: .7rem; }
+.lista-compras { padding: 0; list-style: none; display: grid; gap: 1.5rem; }
+.cabecera-pedido, .pedido footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+.cabecera-pedido time, .pedido footer small { color: #795d53; font-size: .92rem; display: block; }
+.identificador { display: flex; align-items: center; flex-wrap: wrap; color: #85475c; gap: .7rem; }
+.identificador button {
+  background: none;
+  color: #502b24;
+  padding: 0 0 .25rem;
+  border: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.identificador button:hover { color: #962e52; }
+.pago-pedido { display: inline-flex; align-items: center; gap: .38rem; font-size: .9rem; font-weight: 700; padding: .4rem .8rem; border-radius: 2rem; background: #f6eee4; }
+.pago-APROBADO { color: #285742; background: #e6f2e9; }
+.pago-RECHAZADO, .sin-cargo { color: #8e3040; background: #ffedef; }
+.sin-cargo { margin: 1.4rem 0; padding: 1rem; border-radius: .85rem; }
+.sin-cargo p { margin: .15rem 0 0; }
+.seguimiento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0;
+  margin: 2rem 0;
+  list-style: none;
+}
+.seguimiento li {
+  position: relative;
+  color: #7d7067;
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.3;
+}
+.seguimiento li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 22px);
+  top: 21px;
+  width: calc(100% - 44px);
+  height: 2px;
+  background: #e8dbd2;
+}
+.seguimiento li span {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto .6rem;
+  border-radius: 50%;
+  background: #f5eee7;
+}
+.seguimiento li.completa::after, .seguimiento .completa span { background: #efb3c1; color: #602b35; }
+.seguimiento li[aria-current] { font-weight: 700; color: #7a2340; }
+.seguimiento [aria-current] span { background: #8b354f; color: white; }
+.datos-pedido { display: grid; gap: .55rem; margin: 1.2rem 0; }
+.datos-pedido ul { padding: 0; margin: 0; list-style: none; font-weight: 700; }
+.datos-pedido > div { display: flex; gap: .4rem; align-items: baseline; }
+.datos-pedido svg { flex-shrink: 0; align-self: flex-start; margin-top: .25rem; }
+.pedido footer, .pedido .resumen-pedido { border: none; border-radius: 0; border-top: 1px solid #eadcd1; padding: 1.1rem 0 0; }
+.pedido footer strong { font-size: 1.25rem; }
+@media (max-width: 520px) {
+  .seguimiento li { font-size: .8rem; padding: 0 .12rem; }
+  .seguimiento { margin-inline: -.5rem; }
+  .pedido footer strong { font-size: 1.08rem; }
+}

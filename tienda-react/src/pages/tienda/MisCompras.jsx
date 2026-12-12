@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Container } from 'react-bootstrap'
-import { DetalleOrden, EstadoOrden } from '../../components/DetalleOrden.jsx'
+import Pedido from '../../components/Pedido.jsx'
+import Icono from '../../components/Icono.jsx'
 import { listarMisCompras, obtenerMiCompra } from '../../servicios/ordenes.js'
 import { mensajeDeError } from '../../servicios/errores.js'
-import { formatearPrecio } from '../../utils/formato.js'
 
 export default function MisCompras() {
   const { id } = useParams()
@@ -29,28 +29,15 @@ export default function MisCompras() {
   const datos = resultado?.vista === vista ? resultado.datos : null
   const error = fallo?.vista === vista ? fallo.mensaje : ''
 
-  return <Container as="main" className="py-4">
-    {id && <Link to="/mis-compras">Volver a Mis compras</Link>}
-    <h1 className="h2 mb-4">{id ? 'Detalle de mi compra' : 'Mis compras'}</h1>
+  return <Container as="main" className="mis-compras">
+    {id && <Link className="volver" to="/mis-compras"><Icono nombre="atras" size={16} /> Volver a Mis compras</Link>}
+    <h1 className="titulo-tienda">{id ? 'Detalle de mi compra' : 'Mis compras'}</h1>
     {error ? <Alert variant="danger" role="alert">{error}{' '}
       <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => setRevision(n => n + 1)}>Reintentar</button>
-    </Alert> : !datos ? <p role="status">Cargando compras…</p> : id ? <DetalleOrden orden={datos} />
+    </Alert> : !datos ? <p role="status">Cargando compras…</p> : id ? <Pedido key={id} orden={datos} detalle />
       : datos.length === 0 ? <p>Aún no tienes compras. <Link to="/productos">Ver productos</Link></p>
-      : <ul className="list-unstyled row g-3">
-        {datos.map(orden => <li key={orden.id} className="col-12 col-md-6 col-xl-4">
-          <article className="card h-100">
-            <div className="card-body">
-              <h2 className="h5 text-break">Orden {orden.id.slice(0, 8)}</h2>
-              <p>{new Date(orden.fecha).toLocaleString('es-CL')}</p>
-              <p className="d-flex flex-wrap gap-2">
-                <EstadoOrden estado={orden.estado} /><EstadoOrden estado={orden.estadoPago} pago />
-              </p>
-              <p>{orden.estadoPago === 'RECHAZADO' ? 'Intento sin cargo' : formatearPrecio(orden.total)}</p>
-              <Link to={`/mis-compras/${orden.id}`} className="btn btn-agregar"
-                aria-label={`Ver detalle de la orden ${orden.id.slice(0, 8)}`}>Ver detalle</Link>
-            </div>
-          </article>
-        </li>)}
-      </ul>}
+      : <ul className="lista-compras">
+          {datos.map(orden => <li key={orden.id}><Pedido orden={orden} /></li>)}
+        </ul>}
   </Container>
 }

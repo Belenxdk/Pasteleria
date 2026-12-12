@@ -1,4 +1,9 @@
 const trazos = {
+  copiar: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  reloj: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
+  torta: 'M3 21h18M4 21V10h16v11M4 14q2 4 4 0 2 4 4 0 2 4 4 0 2 4 4 0M8 10V6m4 4V5m4 5V6M12 2v.5',
+  reparto: 'M2 17V5h13v12H8m7-9h4l3 5v4h-1M2 17h2m4 1a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm13 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-6-1h2',
+  error: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9l6 6m0-6-6 6',
   casa: 'm3 10 9-8 9 8v11h-6v-7H9v7H3z',
   ubicacion: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   atras: 'M20 12H4m7-7-7 7 7 7',
