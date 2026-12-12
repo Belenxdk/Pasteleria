@@ -1,5 +1,6 @@
+import { Buscador, Editor, Confirmar } from './Herramientas.jsx'
+import { normalizar } from '../../utils/busqueda.js'
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { verificarSesion } from "../../data/auth.js";
 import { useSesion } from "../../context/SesionContext.jsx";
 import {
@@ -40,6 +41,10 @@ function explicarError(error) {
 }
 
 function UsuariosAdmin() {
+  const [texto, setTexto] = useState('')
+  const [filtro, setFiltro] = useState('')
+  const [abierto, abrir] = useState(false)
+  const [borrar, setBorrar] = useState(null)
   const [usuarios, setUsuarios] = useState([]);
   const [formulario, setFormulario] = useState({ ...formularioVacio });
   const [idEditando, setIdEditando] = useState(null);
@@ -75,6 +80,7 @@ function UsuariosAdmin() {
   }
 
   function limpiarFormulario() {
+    abrir(false);
     setFormulario({ ...formularioVacio });
     setIdEditando(null);
   }
@@ -87,6 +93,7 @@ function UsuariosAdmin() {
   }
 
   function manejarEditar(usuario) {
+    abrir(true);
     setIdEditando(usuario.id);
     setFormulario({
       run: usuario.run ?? "",
@@ -179,7 +186,6 @@ function UsuariosAdmin() {
       setError("No puedes eliminar tu propia cuenta.");
       return;
     }
-    if (!window.confirm(`¿Quieres eliminar la cuenta de ${usuario.nombre}?`)) return;
 
     setMensaje("");
     setError("");
@@ -193,24 +199,28 @@ function UsuariosAdmin() {
       setError(explicarError(e));
     } finally {
       setEliminando(null);
+      setBorrar(null);
     }
   }
 
+  const consulta = normalizar(texto)
+  const visibles = usuarios.filter(u => normalizar([u.nombre, u.apellidos, u.email, u.run].join(' ')).includes(consulta)
+    && (!filtro || filtro === u.rol))
+  const opciones = { '': 'Todos los roles', ...nombreRol }
   return (
     <main className="container py-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <h1 className="h2">Administración de usuarios</h1>
-          <p className="mb-0">Usuarios registrados: {usuarios.length}</p>
-        </div>
-        <Link to="/admin" className="btn btn-outline-secondary">Volver al panel</Link>
-      </div>
-
+      <h1 className="h2">Administración de usuarios</h1>
       {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-
-      <form className="card card-body mb-4" onSubmit={manejarGuardar}>
-        <h2 className="h3">{idEditando === null ? "Crear usuario" : "Editar usuario"}</h2>
+      {!abierto && error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <Buscador etiqueta="Buscar nombre, correo o RUN" texto={texto} cambiar={setTexto}
+        filtro={filtro} elegir={setFiltro} opciones={opciones} total={visibles.length}>
+        {<button className="btn btn-primary" onClick={() => { setError(''); setMensaje(''); abrir(true) }}>
+          Nuevo usuario
+        </button>}
+      </Buscador>
+      {abierto && <Editor ocupado={guardando} error={error}
+        cerrar={() => { limpiarFormulario(); setError('') }} titulo={idEditando !== null ? 'Editar usuario' : 'Nuevo usuario'}>
+        <form onSubmit={manejarGuardar}>
         {idEditando !== null && (
           <p className="text-muted">Deja la contraseña vacía para conservar la actual.</p>
         )}
@@ -269,39 +279,37 @@ function UsuariosAdmin() {
           <button className="btn btn-success" type="submit" disabled={guardando}>
             {guardando ? "Guardando..." : idEditando === null ? "Crear usuario" : "Guardar cambios"}
           </button>
-          {idEditando !== null && (
-            <button type="button" className="btn btn-secondary" onClick={limpiarFormulario}>
-              Cancelar edición
+          <button type="button" className="btn btn-secondary" onClick={() => { limpiarFormulario(); setError('') }}>
+              {idEditando ? "Cancelar edición" : "Cancelar"}
             </button>
-          )}
         </div>
       </form>
-
+      </Editor>}
+      {borrar && <Confirmar nombre={borrar.nombre + ' (' + borrar.email + ')'} ocupado={Boolean(eliminando)}
+        cancelar={() => setBorrar(null)} eliminar={() => manejarEliminar(borrar)} />}
       {cargando ? <p>Cargando usuarios...</p> : (
         <div className="table-responsive" role="region" aria-label="Tabla de usuarios" tabIndex={0}>
-          <table className="table table-striped table-bordered align-middle">
+          <table className="table align-middle">
             <caption className="visually-hidden">Usuarios registrados</caption>
-            <thead className="table-dark">
+            <thead>
               <tr>
-                <th scope="col">ID</th><th scope="col">RUN</th><th scope="col">Nombre</th><th scope="col">Apellidos</th><th scope="col">Correo</th><th scope="col">Dirección</th><th scope="col">Rol</th><th scope="col">Acciones</th>
+                <th scope="col">Cuenta</th><th scope="col">RUN</th><th scope="col">Correo</th><th scope="col">Dirección</th><th scope="col">Rol</th><th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {usuarios.map((usuario) => (
+              {visibles.map((usuario) => (
                 <tr key={usuario.id}>
-                  <td>{usuario.id}</td>
-                  <td>{usuario.run ?? "—"}</td>
-                  <td>{usuario.nombre}</td>
-                  <td>{usuario.apellidos ?? "—"}</td>
-                  <td>{usuario.email}</td>
-                  <td>{[usuario.direccion, usuario.comuna, usuario.region].filter(Boolean).join(", ") || "—"}</td>
-                  <td>{nombreRol[usuario.rol] ?? usuario.rol}</td>
-                  <td>
+                  <td data-campo="Cuenta"><strong>{usuario.nombre} {usuario.apellidos}</strong><small className="d-block">#{usuario.id}</small></td>
+                  <td data-campo="RUN">{usuario.run ?? "—"}</td>
+                  <td data-campo="Correo">{usuario.email}</td>
+                  <td data-campo="Dirección">{[usuario.direccion, usuario.comuna, usuario.region].filter(Boolean).join(", ") || "—"}</td>
+                  <td data-campo="Rol"><span className="rol">{nombreRol[usuario.rol] ?? usuario.rol}</span></td>
+                  <td data-campo="Acciones">
                     <div className="d-flex flex-wrap gap-2">
                       <button type="button" className="btn btn-warning btn-sm"
                         onClick={() => manejarEditar(usuario)}>Editar</button>
                       <button type="button" className="btn btn-danger btn-sm"
-                        onClick={() => manejarEliminar(usuario)}
+                        onClick={() => setBorrar(usuario)}
                         disabled={eliminando !== null || usuario.rol === "ADMIN" || usuario.id === usuarioActual}>
                         {eliminando === usuario.id ? "Eliminando..." : "Eliminar"}
                       </button>
@@ -309,8 +317,8 @@ function UsuariosAdmin() {
                   </td>
                 </tr>
               ))}
-              {usuarios.length === 0 && (
-                <tr><td colSpan={8} className="text-center">No hay usuarios registrados.</td></tr>
+              {visibles.length === 0 && (
+                <tr><td colSpan={6} className="text-center">{usuarios.length ? "No hay coincidencias con estos filtros." : "No hay usuarios registrados."}</td></tr>
               )}
             </tbody>
           </table>

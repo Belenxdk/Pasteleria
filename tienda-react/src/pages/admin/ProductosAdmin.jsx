@@ -1,3 +1,5 @@
+import { Buscador, Editor, Confirmar } from './Herramientas.jsx'
+import { normalizar } from '../../utils/busqueda.js'
 import { useEffect, useState } from "react";
 import { useSesion } from "../../context/SesionContext.jsx";
 import {
@@ -20,6 +22,11 @@ function textoDeError(e) {
 function ProductosAdmin() {
   const esAdmin = useSesion().usuario?.rol === "ADMIN";
 
+  const [texto, setTexto] = useState('')
+  const [filtro, setFiltro] = useState('')
+  const [abierto, abrir] = useState(false)
+  const [borrar, setBorrar] = useState(null)
+  const [eliminando, setEliminando] = useState(false)
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -53,6 +60,7 @@ function ProductosAdmin() {
   }, []);
 
   function limpiarFormulario() {
+    abrir(false);
     setEditando(null);
     setNombre("");
     setCategoria("Tortas");
@@ -66,6 +74,7 @@ function ProductosAdmin() {
   }
 
   function manejarEditar(producto) {
+    abrir(true);
     setEditando(producto);
     setNombre(producto.nombre);
     setCategoria(producto.categoria);
@@ -135,9 +144,7 @@ function ProductosAdmin() {
   }
 
   async function manejarEliminar(producto) {
-    const confirmar = window.confirm(`¿Quieres eliminar "${producto.nombre}"?`);
-
-    if (!confirmar) return;
+    setEliminando(true);
 
     setMensaje("");
     setError("");
@@ -153,29 +160,31 @@ function ProductosAdmin() {
       await recargar();
     } catch (e) {
       setError(textoDeError(e));
+    } finally {
+      setEliminando(false);
+      setBorrar(null);
     }
   }
 
+  const consulta = normalizar(texto)
+  const visibles = productos.filter(p => normalizar([p.nombre, p.codigo, p.categoria].join(' ')).includes(consulta)
+    && (!filtro || (filtro === 'agotado' ? p.stock === 0 :
+      filtro === 'critico' ? p.stockCritico != null && p.stock <= p.stockCritico : p.stock > 0)))
+  const opciones = { '': 'Todo el inventario', disponible: 'En stock', critico: 'Stock crítico', agotado: 'Agotado' }
   return (
     <main className="container py-4">
       <h1 className="h2">{esAdmin ? "Administración de productos" : "Productos"}</h1>
-      <p>Productos registrados: {productos.length}</p>
-
-      {mensaje && (
-        <div className="alert alert-success" role="status">
-          {mensaje}
-        </div>
-      )}
-
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
-
-      {esAdmin && (
-        <form onSubmit={manejarGuardar} className="card card-body mb-4">
-          <h2 className="h3">{editando !== null ? "Editar producto" : "Agregar producto"}</h2>
+      {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
+      {!abierto && error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <Buscador etiqueta="Buscar nombre, categoría o código" texto={texto} cambiar={setTexto}
+        filtro={filtro} elegir={setFiltro} opciones={opciones} total={visibles.length}>
+        {esAdmin && <button className="btn btn-primary" onClick={() => { setError(''); setMensaje(''); abrir(true) }}>
+          Nuevo producto
+        </button>}
+      </Buscador>
+      {esAdmin && abierto && <Editor ocupado={guardando} error={error}
+        cerrar={() => { limpiarFormulario(); setError('') }} titulo={editando !== null ? 'Editar producto' : 'Nuevo producto'}>
+        <form onSubmit={manejarGuardar}>
 
           <div className="row g-3">
             <div className="col-md-6">
@@ -279,23 +288,22 @@ function ProductosAdmin() {
                   : "Crear producto"}
               </button>
 
-              {editando !== null && (
-                <button type="button" className="btn btn-secondary" onClick={cancelarEdicion}>
-                  Cancelar edición
+              <button type="button" className="btn btn-secondary" onClick={cancelarEdicion}>
+                  {editando ? "Cancelar edición" : "Cancelar"}
                 </button>
-              )}
             </div>
           </div>
         </form>
-      )}
-
+      </Editor>}
+      {borrar && <Confirmar nombre={borrar.nombre} ocupado={Boolean(eliminando)}
+        cancelar={() => setBorrar(null)} eliminar={() => manejarEliminar(borrar)} />}
       {cargando ? (
         <p className="text-center">Cargando productos…</p>
       ) : (
         <div className="table-responsive" role="region" aria-label="Tabla de productos" tabIndex={0}>
-          <table className="table table-striped table-bordered align-middle">
+          <table className="table align-middle">
             <caption className="visually-hidden">Productos registrados</caption>
-            <thead className="table-dark">
+            <thead>
               <tr>
                 <th scope="col">Imagen</th>
                 <th scope="col">Nombre</th>
@@ -307,9 +315,9 @@ function ProductosAdmin() {
             </thead>
 
             <tbody>
-              {productos.map((producto) => (
+              {visibles.map((producto) => (
                 <tr key={producto.id}>
-                  <td>
+                  <td data-campo="Imagen">
                     <img
                       src={producto.imagen}
                       alt={producto.nombre}
@@ -322,21 +330,21 @@ function ProductosAdmin() {
                     />
                   </td>
 
-                  <td><span>{producto.nombre}</span><br /><small>{producto.codigo}</small></td>
-                  <td>{producto.categoria}</td>
+                  <td data-campo="Nombre"><span>{producto.nombre}</span><br /><small>{producto.codigo}</small></td>
+                  <td data-campo="Categoría">{producto.categoria}</td>
 
-                  <td>
+                  <td data-campo="Precio">
                     {producto.precio.toLocaleString("es-CL", {
                       style: "currency",
                       currency: "CLP", maximumFractionDigits: 2,
                     })}
                   </td>
 
-                  <td>{producto.stock} {producto.stockCritico != null && producto.stock <= producto.stockCritico &&
+                  <td data-campo="Stock">{producto.stock} {producto.stockCritico != null && producto.stock <= producto.stockCritico &&
                     <span className="badge text-bg-warning">Stock crítico ≤ {producto.stockCritico}</span>}</td>
 
                   {esAdmin && (
-                    <td>
+                    <td data-campo="Acciones">
                       <div className="d-flex gap-2">
                         <button
                           type="button"
@@ -349,7 +357,7 @@ function ProductosAdmin() {
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
-                          onClick={() => manejarEliminar(producto)}
+                          onClick={() => setBorrar(producto)}
                         >
                           Eliminar
                         </button>
@@ -359,10 +367,10 @@ function ProductosAdmin() {
                 </tr>
               ))}
 
-              {productos.length === 0 && (
+              {visibles.length === 0 && (
                 <tr>
                   <td colSpan={esAdmin ? 6 : 5} className="text-center">
-                    No hay productos registrados.
+                    {productos.length ? "No hay coincidencias con estos filtros." : "No hay productos registrados."}
                   </td>
                 </tr>
               )}

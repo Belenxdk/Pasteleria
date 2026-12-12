@@ -51,3 +51,71 @@
   .cuenta-panel { max-width: 44vw; }
   .cuenta-panel small { font-size: .76rem; }
 }
+
+.barra-gestion {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; flex-wrap: wrap;
+}
+.barra-gestion .busqueda { flex: 1 1 17rem; }
+.barra-gestion select { width: auto; max-width: 100%; }
+.barra-gestion small, .gestion main small, .editor small, .bandeja time { color: #775e56; }
+.gestion .btn, .editor .btn {
+  border-radius: .65rem; padding: .65rem 1rem; font-weight: bold; border: 1px solid transparent;
+  background: #763348; color: white; transition: background-color .2s;
+}
+.gestion .btn-sm { font-size: .84rem; padding: .48rem .75rem; }
+:is(.gestion,.editor) .btn:is(.btn-secondary,.btn-outline-secondary,.btn-warning) { background: #f4ede6; color: #542e27; }
+:is(.gestion,.editor) .btn-danger { background: #ffebed; color: #9b2842; }
+:is(.gestion,.editor) .btn:hover { background: #532528; color: white; }
+:is(.gestion,.editor) .btn-danger:hover { background: #a3203c; }
+:is(.gestion,.editor) .alert { border: none; border-radius: .85rem; }
+:is(.gestion,.editor) .alert-danger { background: #ffe3e5; color: #892639; }
+.gestion .table-responsive, .panel-datos, .vacio {
+  border-radius: 1rem; border: 1px solid #ebded3; background: #fffefd;
+}
+.panel-datos, .vacio { padding: clamp(1rem,2vw,1.6rem); }
+.vacio { text-align: center; padding-block: 3rem; }
+.panel-datos h2, .editor h2 { font: 700 1.25rem var(--font-texto); letter-spacing: -.02em; margin: 0 0 1rem; }
+.gestion .table { margin: 0; --bs-table-bg: transparent; --bs-table-color: #442c28; border-color: #ede5de; font-size: .94rem; }
+.gestion .table :is(th,td) { padding: .95rem; vertical-align: middle; }
+.gestion thead { background: #f3ebe3; }
+.gestion thead th { font-size: .78rem; color: #704c43; font-weight: bold; letter-spacing: .045em; text-transform: uppercase; white-space: nowrap; }
+.gestion tbody tr:last-child > * { border: none; }
+.gestion tbody tr:hover { background: #fff8f5; }
+.gestion .table img { max-width: none; width: 58px; height: 58px; }
+.gestion .badge, .rol {
+  display: inline-block; border-radius: 1rem; font-size: .78rem; line-height: 1.25;
+  padding: .38rem .7rem; font-weight: bold; background: #f4e7e7; color: #743343;
+}
+.gestion .badge.text-bg-success { background: #e4f4ec !important; color: #195d45 !important; }
+.gestion .badge.text-bg-warning { background: #fff1ce !important; color: #825010 !important; }
+.gestion .badge.text-bg-danger { background: #ffe6eb !important; color: #9b2740 !important; }
+.gestion .badge:is(.text-bg-info,.text-bg-primary) { background: #f3e6fc !important; color: #613e7a !important; }
+.bandeja { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,350px),1fr)); gap: 1rem; }
+.bandeja article { display: flex; flex-direction: column; }
+.bandeja h2 { margin-top: .6rem; }
+.bandeja p { white-space: pre-wrap; }
+.bandeja footer { border-top: 1px solid #eaded7; padding-top: 1rem; margin-top: auto; }
+.bandeja strong { display: block; }
+.editor .modal-content { border: 0; border-radius: 1.1rem; color: #50322e; overflow-wrap: anywhere; background: #fffcf8; }
+.editor :is(.modal-header,.modal-body) { padding: clamp(1.1rem,2vw,1.6rem); }
+.editor .modal-header h2 { margin: 0; }
+.editor .form-label { font-weight: bold; }
+.editor form .btn { margin-bottom: .4rem; }
+@media(max-width:1199.98px) {
+  .gestion main > .table-responsive { background: transparent; border: none; border-radius: 0; }
+  .gestion main > .table-responsive :is(table,tbody) { display: block; }
+  .gestion main > .table-responsive thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .gestion main > .table-responsive tbody tr {
+    display: grid; margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid #eaded7; background: #fffefd; border-radius: 1rem;
+  }
+  .gestion .table [data-campo] { display: grid; grid-template-columns: 28% minmax(0,1fr); gap: .2rem .6rem; padding: .45rem 0; border: 0; }
+  .gestion [data-campo]::before { content: attr(data-campo); color: #775e56; font-weight: bold; font-size: .84rem; grid-row: 1 / span 4; }
+  .gestion [data-campo] br { display: none; }
+  .gestion [data-campo] > * { grid-column: 2; justify-self: start; }
+  .gestion [data-campo] .d-flex { flex-wrap: wrap; }
+  .barra-gestion { gap: .65rem; }
+}
+@media(max-width:575px) {
+  .barra-gestion .btn { width: 100%; }
+  .barra-gestion select { flex: 1; min-width: 0; }
+}

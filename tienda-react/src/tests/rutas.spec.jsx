@@ -263,10 +263,10 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
   it('valida la ubicación, crea un vendedor y elimina una cuenta ajena', async () => {
     await sesion('ADMIN')
     get.and.resolveTo({ data: [{ ...cliente, id: 72 }] })
-    spyOn(window, 'confirm').and.returnValue(true)
     const eliminar = spyOn(api, 'delete').and.resolveTo({})
     mostrar('/admin/usuarios')
     await titulo('Administración de usuarios')
+    pulsar('Nuevo usuario')
     for (const [campo, valor] of [
       ['RUN sin puntos ni guion', '123456785'], ['Nombre', 'Ana'], ['Apellidos', 'Prueba'],
       ['Dirección', 'Calle 25'], ['Correo electrónico', 'ana@example.org'], ['Contraseña', 'cualquiera'],
@@ -281,6 +281,7 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
       rol: 'VENDEDOR', region: 'Valparaíso', comuna: 'Valparaíso',
     }))
     pulsar('Eliminar')
+    pulsar('Confirmar eliminación')
     await screen.findByText('Usuario eliminado correctamente.')
     expect(eliminar).toHaveBeenCalledWith('/usuarios/72')
   })
@@ -322,9 +323,9 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
   it('valida una oferta y permite crear, cancelar y eliminar productos', async () => {
     await sesion('ADMIN')
     const borrar = spyOn(api, 'delete').and.resolveTo({})
-    spyOn(window, 'confirm').and.returnValue(true)
     mostrar('/admin/productos')
     await titulo('Administración de productos')
+    pulsar('Nuevo producto')
     escribir('Código comercial', 'EFT-2')
     escribir('Stock crítico (opcional)', '2')
     escribir('Nombre', 'Torta de temporada')
@@ -340,6 +341,7 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Editar' }))
     pulsar('Cancelar edición')
     fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }))
+    pulsar('Confirmar eliminación')
     await screen.findByText('Producto eliminado correctamente.')
     expect(borrar).toHaveBeenCalledWith('/productos/torta')
   })
