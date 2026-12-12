@@ -6,20 +6,20 @@ export function validarContacto(datos) {
   const asunto = datos.asunto.trim()
   const mensaje = datos.mensaje.trim()
 
-  if (nombre.length < 3) {
-    errores.nombre = 'Ingresa tu nombre completo (mínimo 3 caracteres).'
+  if (!nombre || nombre.length > 100) {
+    errores.nombre = 'Ingresa tu nombre completo (máximo 100 caracteres).'
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
-    errores.correo = 'Ingresa un correo válido.'
+  if (correo && (correo.length > 100 || !/^[^\s@]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/i.test(correo))) {
+    errores.correo = 'Usa @duoc.cl, @profesor.duoc.cl o @gmail.com.'
   }
   if (telefono !== '' && !/^\+?\d{8,12}$/.test(telefono.replace(/\s/g, ''))) {
     errores.telefono = 'Ingresa un teléfono válido, por ejemplo +56 9 1234 5678.'
   }
-  if (asunto.length < 3) {
-    errores.asunto = 'Ingresa un asunto (mínimo 3 caracteres).'
+  if (asunto.length > 100) {
+    errores.asunto = 'Ingresa un asunto (máximo 100 caracteres).'
   }
-  if (mensaje.length < 10) {
-    errores.mensaje = 'El mensaje debe tener al menos 10 caracteres.'
+  if (!mensaje || mensaje.length > 500) {
+    errores.mensaje = 'Escribe un mensaje de hasta 500 caracteres.'
   }
 
   return errores

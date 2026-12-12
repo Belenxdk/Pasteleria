@@ -51,14 +51,19 @@ describe('Componentes React de Mil Sabores', () => {
   it('valida campos del formulario de contacto vacío', () => {
     montar(<Contacto />)
     fireEvent.click(screen.getByRole('button', {name:'Enviar mensaje'}))
-    expect(screen.getByText(/Ingresa un correo válido/)).toBeTruthy()
+    expect(screen.getByText(/Escribe un mensaje/)).toBeTruthy()
     expect(screen.getByText(/Ingresa tu nombre completo/)).toBeTruthy()
   })
-  it('acepta datos válidos en formulario de contacto', () => {
+  it('acepta datos válidos en formulario de contacto', async () => {
+    const post = spyOn(api, 'post').and.rejectWith(new Error())
     montar(<Contacto />)
-    for (const [label, value] of [['Nombre completo','Cliente Prueba'],['Correo electrónico','cliente@example.com'],['Asunto','Pedido'],['Mensaje','Consulta por una torta de chocolate']]) fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    for (const [label, value] of [['Nombre completo','Cliente Prueba'],['Correo electrónico (opcional)','cliente@gmail.com'],['Asunto (opcional)','Pedido'],['Mensaje','Consulta por una torta de chocolate']]) fireEvent.change(screen.getByLabelText(label), { target: { value } })
     fireEvent.click(screen.getByRole('button', {name:'Enviar mensaje'}))
-    expect(screen.getByText(/Gracias/)).toBeTruthy()
+    await screen.findByText(/No se pudo confirmar/)
+    expect(screen.queryByText(/Gracias/)).toBeNull()
+    post.and.resolveTo({status: 201, data: {id: 1}})
+    fireEvent.click(screen.getByRole('button', {name:'Enviar mensaje'}))
+    await screen.findByText(/Gracias/)
   })
   it('navega desde blog hacia el artículo', () => {
     montar(<Routes><Route path="/blog" element={<Blog/>}/><Route path="/blog/:id" element={<BlogDetalle/>}/></Routes>, '/blog')

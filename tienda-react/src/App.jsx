@@ -19,6 +19,7 @@ import Registro from './pages/auth/Registro.jsx'
 import RutaAdmin from './pages/admin/RutaAdmin.jsx'
 import Dashboard from './pages/admin/Dashboard.jsx'
 import ProductosAdmin from './pages/admin/ProductosAdmin.jsx'
+import MensajesAdmin from './pages/admin/MensajesAdmin.jsx'
 import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx'
 import OrdenesAdmin from './pages/admin/OrdenesAdmin.jsx'
 import { CartProvider } from './context/CartContext.jsx'
@@ -45,6 +46,7 @@ export default function App() {
       <Route path="/registro" element={<Registro />} />
       <Route path="/admin" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><Dashboard /></RutaAdmin>} />
       <Route path="/admin/productos" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><ProductosAdmin /></RutaAdmin>} />
+      <Route path="/admin/mensajes" element={<RutaAdmin><MensajesAdmin /></RutaAdmin>} />
       <Route path="/admin/usuarios" element={<RutaAdmin roles={['ADMIN']}><UsuariosAdmin /></RutaAdmin>} />
       <Route path="/admin/ordenes" element={<RutaAdmin roles={['ADMIN','VENDEDOR']}><OrdenesAdmin /></RutaAdmin>} />
       <Route path="*" element={<main className="container py-4"><h1 className="h2">Página no encontrada</h1><Link to="/">Volver al inicio</Link></main>} />

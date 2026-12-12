@@ -154,6 +154,19 @@ class ApiEftIntegrationTest {
     }
 
     @Test
+    void contactoConfirmaPersistenciaYRestringeLectura() throws Exception {
+        respuesta("POST", "/contacto", null, Map.of("nombre", "Ana", "mensaje", "x".repeat(501)), 400);
+        respuesta("POST", "/contacto", null, Map.of("nombre", "Ana", "mensaje", "Hola", "correo", "a@example.org"), 400);
+        var recibo = respuesta("POST", "/contacto", null, Map.of("nombre", "Ana", "mensaje", "Hola"), 201);
+        respuesta("GET", "/contacto", null, null, 401);
+        for (var rol : List.of(Rol.CLIENTE, Rol.VENDEDOR))
+            respuesta("GET", "/contacto", login(cuenta(rol)), null, 403);
+        var lista = respuesta("GET", "/contacto", login(cuenta(Rol.ADMIN)), null, 200);
+        assertEquals(recibo.get("id"), lista.at("/0/id"));
+        assertEquals("Hola", lista.at("/0/mensaje").asText());
+    }
+
+    @Test
     void jwtValidaFirmaVencimientoRolActualYUsuarioEliminado() throws Exception {
         Usuario cuenta = cuenta(Rol.ADMIN);
         String token = login(cuenta);

@@ -110,6 +110,7 @@ function Dashboard() {
       <Link to="/admin/ordenes" className="btn btn-outline-primary">
         {esAdmin ? "Administrar órdenes" : "Ver órdenes"}
       </Link>
+      {esAdmin && <Link to="/admin/mensajes" className="btn btn-outline-primary">Mensajes de contacto</Link>}
       </nav>
     </main>
   );
