@@ -51,7 +51,7 @@ function Productos({ soloOfertas = false }) {
                     </Button>
                 </Alert>
             ) : (
-                <Catalogo
+                <Catalogo soloOfertas={soloOfertas}
                     productos={productos.filter(p => p.activo !== false && (!soloOfertas || estaEnOferta(p)))}
                 />
             )}

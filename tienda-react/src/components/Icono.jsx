@@ -1,4 +1,5 @@
 const trazos = {
+  buscar: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   copiar: 'M9 9h12v12H9zM5 15H3V3h12v2',
   reloj: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
   torta: 'M3 21h18M4 21V10h16v11M4 14q2 4 4 0 2 4 4 0 2 4 4 0 2 4 4 0M8 10V6m4 4V5m4 5V6M12 2v.5',
