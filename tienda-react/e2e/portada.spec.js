@@ -11,6 +11,38 @@ function pausar(page, ruta) {
   }).then(() => liberar)
 }
 
+test('El parallax acompaña el scroll y mantiene cubiertas las fotos de Inicio y Nosotros', async ({ page }) => {
+  const medir = foto => foto.evaluate(img => {
+    const marco = img.parentElement.getBoundingClientRect()
+    const rect = img.getBoundingClientRect()
+    return {
+      y: new DOMMatrixReadOnly(getComputedStyle(img).transform).m42,
+      cubierta: rect.top <= marco.top + .5 && rect.bottom >= marco.bottom - .5,
+    }
+  })
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    for (const [ruta, selector] of [['/', '.banner:not([inert]) img'], ['/nosotros', '.nosotros-panorama img']]) {
+      await page.goto(ruta)
+      const foto = page.locator(selector)
+      await expect(foto).toBeVisible()
+      await page.evaluate(() => scrollTo({ top: 100, behavior: 'instant' }))
+      await expect.poll(async () => (await medir(foto)).y).toBeGreaterThan(width === 390 ? 16 : 25)
+      expect((await medir(foto)).cubierta).toBe(true)
+    }
+    const interior = page.locator('.proposito-foto img')
+    await interior.evaluate(img => img.parentElement.scrollIntoView({ block: 'end', behavior: 'instant' }))
+    await expect.poll(async () => (await medir(interior)).y).toBeLessThan(-15)
+    expect((await medir(interior)).cubierta).toBe(true)
+    await interior.evaluate(img => img.parentElement.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    await expect.poll(async () => (await medir(interior)).y).toBeGreaterThan(15)
+    expect((await medir(interior)).cubierta).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(() => medir(interior)).toEqual({ y: 0, cubierta: true })
+  }
+})
+
 test('Con caché fría la portada reserva el espacio y espera la foto correcta', async ({ page, request }) => {
   const sesion = await page.context().newCDPSession(page)
   await sesion.send('Network.enable')
