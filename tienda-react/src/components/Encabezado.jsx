@@ -9,7 +9,7 @@ import { cerrarSesion } from '../data/auth.js'
 const enlaces = [['/', 'Inicio'], ['/productos', 'Productos'], ['/nosotros', 'Nosotros'],
   ['/ofertas', 'Ofertas'], ['/blog', 'Blog'], ['/contacto', 'Contacto']]
 
-export default function Encabezado() {
+export default function Encabezado({ perfil }) {
   const [menu, cambiar] = useState(null)
   const { cantidad } = useCarrito()
   const { usuario } = useSesion()
@@ -35,7 +35,7 @@ export default function Encabezado() {
       </Link>
       <Dropdown align="end" className="perfil" show={abierto === 'perfil'}
         onToggle={visible => alternar('perfil', visible)}>
-        <Dropdown.Toggle variant="link" aria-label="Menú de perfil" id="perfil">
+        <Dropdown.Toggle ref={perfil} variant="link" aria-label="Menú de perfil" id="perfil">
           <Icono nombre="perfil" size={24} />
         </Dropdown.Toggle>
         <Dropdown.Menu renderOnMount={false}>

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import ScrollRuta from './components/ScrollRuta.jsx'
 import Carga from './components/Carga.jsx'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
@@ -24,12 +24,13 @@ import { CartProvider } from './context/CartContext.jsx'
 const Administracion = lazy(() => import('./pages/admin/Administracion.jsx'))
 
 export default function App() {
+  const perfil = useRef(null)
   const { pathname } = useLocation()
   const administracion = /^\/admin(?:\/|$)/i.test(pathname)
   const compradores = ['CLIENTE', 'ADMIN']
   return <SesionProvider><CartProvider>
     <ScrollRuta />
-    {!administracion && <Encabezado />}
+    {!administracion && <Encabezado perfil={perfil} />}
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/productos" element={<Productos />} />
@@ -55,6 +56,6 @@ export default function App() {
       </RutaAdmin>} />
       <Route path="*" element={<main className="container py-4"><h1 className="h2">Página no encontrada</h1><Link to="/">Volver al inicio</Link></main>} />
     </Routes>
-    {!administracion && <PiePagina />}
+    {!administracion && <PiePagina perfil={perfil} />}
   </CartProvider></SesionProvider>
 }

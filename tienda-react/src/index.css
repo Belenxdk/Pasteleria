@@ -28,7 +28,7 @@ h1, h2, h3, h4, h5 {
 main > h1.h2, .cuenta h1 { font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.15; }
 main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(96%, 1320px); }
 .encabezado { padding: 1rem 0; border-bottom: 1px solid #eadbd0; }
-.encabezado > .container-fluid, .pie > .container-fluid { max-width: 1512px; }
+.encabezado > .container-fluid { max-width: 1512px; }
 .logo, .pie-logo { font: 400 1.5rem Pacifico, cursive; }
 .logo { color: var(--color-acento-2); }
 .logo span { color: #ac4562; }
@@ -124,34 +124,6 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
 @media (prefers-reduced-motion: reduce) {
   #root *, #root *::before, #root *::after { transition: none; animation: none; scroll-behavior: auto; }
 }
-.pie{
-  background-color: var(--color-acento-2);
-  color: #fff;
-  padding: 2rem 0;
-  margin-top: auto;
-}
-.pie h3,
-.pie h4 {
-  color: var(--color-acento-1);
-}
-
-.pie h3 {
-  font-size: 1.4rem;
-}
-
-.pie h4{
-  font-size: 1.1rem;
-}
-
-.pie a{
-  color: #fff;
-  text-decoration: none;
-}
-
-.pie a:hover{
-  color: var(--color-acento-1);
-}
-
 .historia-caja {
   background-color: #fff;
   border-radius: 12px;

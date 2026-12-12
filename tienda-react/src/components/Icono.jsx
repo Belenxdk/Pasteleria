@@ -1,4 +1,6 @@
 const trazos = {
+  arriba: 'M12 20V4m-7 7 7-7 7 7',
+  telefono: 'M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4q0 3-4 2C10 20 4 14 3 7Q2 3 5 3Z',
   cerrar: 'M5 5l14 14M19 5 5 19',
   corazon: 'M12 21 3.8 13C-2 6 6 0 12 6 18 0 26 6 20.2 13Z',
   panel: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

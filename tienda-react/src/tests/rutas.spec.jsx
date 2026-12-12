@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App.jsx'
 import api from '../servicios/api.js'
@@ -275,8 +275,8 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
     await sesion('CLIENTE')
     const cuenta = mostrar('/favoritos')
     await screen.findByText('Guarda aquí tus favoritos')
-    pulsar('Menú de perfil')
-    expect(screen.getByText('Mis compras').getAttribute('href')).toBe('/mis-compras')
+    pulsar('Mi perfil')
+    expect(within(document.querySelector('.perfil')).getByText('Mis compras').getAttribute('href')).toBe('/mis-compras')
     expect(screen.getByText(cliente.email)).toBeTruthy()
     pulsar('Cerrar sesión')
     cuenta.unmount()
