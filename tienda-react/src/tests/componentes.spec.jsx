@@ -36,6 +36,41 @@ describe('Componentes React de Mil Sabores', () => {
     expect(screen.queryByText(torta.nombre)).toBeNull()
     expect(screen.getByText(macaron.nombre)).toBeTruthy()
   })
+  it('ordena por precio, descuento y nombre, y permite limpiar filtros sin resultados', () => {
+    const bajo = { ...macaron, precio: 3000, stock: 0 }
+    montar(<Catalogo productos={[torta, bajo]} />)
+    const ordenar = value => fireEvent.change(screen.getByLabelText('Ordenar por'), { target: { value } })
+    const primero = () => screen.getAllByRole('heading')[0].textContent
+    ordenar('menor')
+    expect(primero()).toBe(macaron.nombre)
+    ordenar('mayor')
+    expect(primero()).toBe(torta.nombre)
+    ordenar('nombre')
+    expect(primero()).toBe(macaron.nombre)
+    ordenar('ofertas')
+    expect(primero()).toBe(torta.nombre)
+    expect(screen.getByText('Agotado')).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('En stock'))
+    expect(screen.getAllByRole('article').length).toBe(1)
+    fireEvent.change(screen.getByLabelText('Buscar productos'), { target: { value: 'MACARÓN' } })
+    expect(screen.getByText('Sin resultados')).toBeTruthy()
+    fireEvent.click(screen.getByText('Limpiar filtros'))
+    expect(screen.getAllByRole('article').length).toBe(2)
+    fireEvent.click(screen.getByLabelText('En oferta'))
+    expect(screen.getByText('1 producto')).toBeTruthy()
+  })
+  it('sincroniza el corazón en tarjetas repetidas y tolera datos locales dañados', () => {
+    const clave = 'mil-sabores:favoritos:visita'
+    almacen[clave] = '{'
+    montar(<><TarjetaProducto producto={torta}/><TarjetaProducto producto={torta} compacto/></>)
+    const botones = screen.getAllByRole('button', { name: 'Favorito: ' + torta.nombre })
+    fireEvent.click(botones[0])
+    expect(botones[1].getAttribute('aria-pressed')).toBe('true')
+    expect(JSON.parse(almacen[clave])).toEqual([torta.id])
+    fireEvent.click(botones[1])
+    expect(botones[0].getAttribute('aria-pressed')).toBe('false')
+    expect(JSON.parse(almacen[clave])).toEqual([])
+  })
   it('muestra carrito vacío', () => {
     montar(<Carrito />)
     expect(screen.getByText(/Tu carrito está vacío/)).toBeTruthy()

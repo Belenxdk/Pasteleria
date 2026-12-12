@@ -244,6 +244,47 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
     expect(screen.queryByRole('link', { name: 'Administrar usuarios' })).toBeNull()
   })
 
+  it('excluye los pagos rechazados de ingresos y agrupa ventas por día y por mes', async () => {
+    await sesion('ADMIN')
+    const fecha = new Date().toISOString()
+    guardadas = [
+      { ...orden, fecha },
+      { ...orden, fecha, id: 'otra', estado: 'PAGO_RECHAZADO', estadoPago: 'RECHAZADO' },
+    ]
+    mostrar('/admin')
+    await screen.findByText('Ingresos aprobados')
+    expect(document.querySelector('.indicador strong').textContent).toBe('$9.000')
+    expect(document.querySelector('.ventas strong').textContent).toBe('$9.000')
+    expect(document.querySelectorAll('.barras li').length).toBe(7)
+    escribir('Periodo de ventas', 'meses')
+    expect(document.querySelectorAll('.barras li').length).toBe(6)
+    expect(document.querySelector('.barras li:last-child b').textContent).toBe('$9.000')
+    expect(screen.getByLabelText('Pago rechazado').value).toBe(1)
+    expect(screen.getByLabelText('Pendiente').value).toBe(1)
+  })
+
+  it('distingue las opciones de perfil y los favoritos del visitante y del cliente', async () => {
+    const visita = mostrar('/productos')
+    pulsar('Menú de perfil')
+    expect(screen.getByText('Contactar soporte').getAttribute('href')).toBe('/contacto')
+    expect(screen.queryByText('Administración')).toBeNull()
+    pulsar('Menú de perfil')
+    const nombre = 'Favorito: ' + producto.nombre
+    fireEvent.click(await screen.findByRole('button', { name: nombre }))
+    visita.unmount()
+    await sesion('CLIENTE')
+    const cuenta = mostrar('/favoritos')
+    await screen.findByText('Guarda aquí tus favoritos')
+    pulsar('Menú de perfil')
+    expect(screen.getByText('Mis compras').getAttribute('href')).toBe('/mis-compras')
+    expect(screen.getByText(cliente.email)).toBeTruthy()
+    pulsar('Cerrar sesión')
+    cuenta.unmount()
+    mostrar('/favoritos')
+    fireEvent.click(await screen.findByRole('button', { name: nombre }))
+    await screen.findByText('Guarda aquí tus favoritos')
+  })
+
   it('distingue bandeja vacía, mensajes y error de lectura', async () => {
     await sesion('ADMIN')
     get.and.resolveTo({ data: [] })
