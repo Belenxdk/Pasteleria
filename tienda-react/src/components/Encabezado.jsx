@@ -1,3 +1,4 @@
+import Icono from './Icono.jsx';
 import { useCarrito } from '../context/CartContext.jsx';
 import { useSesion } from "../context/SesionContext.jsx";
 import { NavLink, Link, useNavigate } from "react-router-dom";
@@ -17,14 +18,14 @@ function Encabezado() {
     }
 
     return (
-        <Navbar as="nav" aria-label="Navegación principal" bg="white" expand="xl" sticky="top" className="encabezado shadow-sm" collapseOnSelect>
+        <Navbar as="nav" aria-label="Navegación principal" bg="white" expand="xl" sticky="top" className="encabezado" collapseOnSelect>
             <Container fluid className="px-4">
                 <Navbar.Brand as={Link} to="/" className="logo">
                     Pastelería <span>Mil Sabores</span>
                 </Navbar.Brand>
                 <Navbar.Toggle aria-controls="menu-principal" label="Abrir o cerrar menú" />
                 <Navbar.Collapse id="menu-principal">
-                    <Nav className="mx-auto gap-lg-3">
+                    <Nav className="mx-auto">
                         <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>
                         <Nav.Link as={NavLink} to="/productos">Productos</Nav.Link>
                         <Nav.Link as={NavLink} to="/nosotros">Nosotros</Nav.Link>
@@ -38,7 +39,7 @@ function Encabezado() {
                     {sesion ? (
                         <>
                             {sesion.rol !== "VENDEDOR" && <Nav.Link as={NavLink} to="/mis-compras" className="me-3">Mis compras</Nav.Link>}
-                            <span className="me-3 text-break">Hola, {sesion.nombre}</span>
+                            <span className="me-3 text-break saludo">Hola, {sesion.nombre}</span>
                             <Button variant="outline-dark" className="btn-login me-3" onClick={salir}>
                                 Cerrar sesión
                             </Button>
@@ -51,10 +52,10 @@ function Encabezado() {
                             </Button>
                         </>
                     )}
-                    <Button as={Link} to="/carrito" variant="link" className="carrito" aria-label={`Carrito, ${cantidad} productos`}>
-                        🛒 {cantidad}
-                    </Button>
                 </Navbar.Collapse>
+                <Link to="/carrito" className="carrito" aria-label={`Carrito, ${cantidad} productos`}>
+                    <Icono nombre="bolsa" size={23} /><span>{cantidad}</span>
+                </Link>
             </Container>
         </Navbar>
     )

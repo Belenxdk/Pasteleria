@@ -7,7 +7,7 @@ function PiePagina(){
             <Container fluid className="px-4">
                 <Row className="g-4">
                     <Col md={4}>
-                        <h3 className="pie-logo">Pasteleria Mil Sabores</h3>
+                        <h3 className="pie-logo">Pastelería Mil Sabores</h3>
                         <p>Desde 1950 endulzando tus momentos especiales.</p>
                     </Col>
                     <Col md={4}>

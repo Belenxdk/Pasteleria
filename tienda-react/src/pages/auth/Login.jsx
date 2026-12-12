@@ -36,7 +36,7 @@ export default function Login() {
     <main className="container py-4">
       <div className="row justify-content-center">
         <div className="col-12 col-md-8 col-lg-6">
-          <div className="card shadow-sm">
+          <div className="card cuenta">
             <div className="card-body p-4">
               <h1 className="h2 mb-3">Iniciar sesión</h1>
               {(state?.vencida || estado === 'invalida') &&
@@ -53,7 +53,7 @@ export default function Login() {
                   <input id="login-password" type="password" className="form-control" value={password}
                     onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
                 </div>
-                <button type="submit" className="btn btn-success w-100" disabled={enviando || estado === 'verificando'}>
+                <button type="submit" className="btn btn-primario w-100" disabled={enviando || estado === 'verificando'}>
                   {enviando || estado === 'verificando' ? 'Verificando…' : 'Ingresar'}
                 </button>
               </form>

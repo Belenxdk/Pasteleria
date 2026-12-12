@@ -89,7 +89,7 @@ function Registro() {
     <main className="container py-4">
       <div className="row justify-content-center">
         <div className="col-12 col-md-8 col-lg-6">
-          <div className="card shadow-sm">
+          <div className="card cuenta">
             <div className="card-body p-4">
               <h1 className="h2 mb-3">Crear cuenta</h1>
               <p className="text-muted">
@@ -129,7 +129,7 @@ function Registro() {
                 ))}
 
                 <Ubicacion datos={formulario} cambiar={manejarCambio} errores={errores} obligatorio />
-                <button type="submit" className="btn btn-success w-100" disabled={enviando}>
+                <button type="submit" className="btn btn-primario w-100" disabled={enviando}>
                   {enviando ? "Creando cuenta..." : "Registrarme"}
                 </button>
               </form>

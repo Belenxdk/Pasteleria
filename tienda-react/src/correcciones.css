@@ -1,7 +1,7 @@
 /* Los elementos flex/grid deben poder encogerse sin extender el viewport. */
 #root, #root > *, .encabezado .navbar-collapse, .encabezado .navbar-nav,
 .row > *, .card, .card-body, .table-responsive { min-width: 0; }
-#root > *, img, svg, iframe, .form-control, .form-select { max-width: 100%; }
+img, svg, iframe, .form-control, .form-select { max-width: 100%; }
 .card-body, .pie, main, .item-carrito, .encabezado { overflow-wrap: anywhere; }
 .table-responsive { width: 100%; overflow-x: auto; }
 .desglose-orden :is(th, td):not(:first-child) { overflow-wrap: normal; }
@@ -14,7 +14,7 @@
 .item-carrito .btn-group .btn { padding: .35rem .55rem; }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid #795621;
+  outline: 3px solid #983851;
   outline-offset: 3px;
 }
 

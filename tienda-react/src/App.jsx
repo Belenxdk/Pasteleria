@@ -1,4 +1,5 @@
-import { Routes, Route, Link } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import Encabezado from './components/Encabezado.jsx'
 import PiePagina from './components/PiePagina.jsx'
 import Home from './pages/tienda/Home.jsx'
@@ -24,6 +25,10 @@ import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx'
 import OrdenesAdmin from './pages/admin/OrdenesAdmin.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 export default function App() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
   const compradores = ['CLIENTE', 'ADMIN']
   return <SesionProvider><CartProvider>
     <Encabezado />
