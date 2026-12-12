@@ -1,0 +1,81 @@
+.detalle { padding-block: 1.8rem 3rem; width: min(94%, 1120px); }
+.volver, .categoria-ficha, .stock-ficha a {
+  color: #81394a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.volver { display: inline-flex; align-items: center; gap: .55rem; font-size: .95rem; }
+.volver:hover, .categoria-ficha:hover, .stock-ficha a:hover {
+  color: #512f26;
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: 1.65rem;
+}
+.detalle-imagen {
+  display: block;
+  justify-self: end;
+  max-width: 100%;
+  max-height: clamp(30rem, 68vh, 40rem);
+  width: auto;
+  height: auto;
+  border-radius: 1.4rem;
+}
+.categoria-ficha { font-size: .78rem; letter-spacing: .13em; text-transform: uppercase; }
+.ficha h1 {
+  font: 500 clamp(2.2rem, 4vw, 3.8rem)/1.06 Georgia, serif;
+  letter-spacing: -.04em;
+  color: #4c2b26;
+  margin: .85rem 0 1.15rem;
+}
+.ficha .precio { font-size: 1.7rem; line-height: 1.2; }
+.ficha .precio > div { font-size: 1rem; margin-bottom: .35rem; }
+.descripcion-ficha { line-height: 1.65; font-size: 1.08rem; }
+.stock-ficha, .resultado-ficha {
+  display: flex;
+  justify-content: space-between;
+  gap: .65rem;
+  flex-wrap: wrap;
+  font-size: .95rem;
+}
+.stock-ficha { padding-block: 1rem; border-block: 1px solid #5d403728; margin: 1.5rem 0; }
+.resultado-ficha { color: #356352; margin-top: 1rem; }
+.compra-ficha { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .6rem; }
+.compra-ficha .btn { flex: 1 1 13rem; padding-inline: 1rem; }
+.compra-ficha .btn svg { margin: -.25rem .35rem 0 0; }
+.cantidad-ficha {
+  display: inline-flex;
+  background: #fffaf5;
+  border: 1px solid #c7a999;
+  border-radius: 2rem;
+  align-items: center;
+  padding: 3px;
+}
+.cantidad-ficha button, .cantidad-ficha input {
+  border: none;
+  color: #532b25;
+  background: transparent;
+  font: inherit;
+  font-weight: bold;
+  text-align: center;
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+}
+.cantidad-ficha input { border-radius: .4rem; padding: 0; }
+.cantidad-ficha button:hover:enabled { background: #f9d3da; }
+.cantidad-ficha button:disabled { opacity: .35; }
+.cantidad-ficha:focus-within { border-color: #993e59; }
+.aviso-cantidad { color: #952847; }
+@media (max-width: 767px) {
+  .detalle { width: 100%; padding: 1.1rem; }
+  .ficha { grid-template-columns: minmax(0,1fr); gap: 1.25rem; margin-top: 1rem; }
+  .detalle-imagen { justify-self: center; max-height: 53svh; }
+  .compra-ficha .btn { flex-basis: 100%; }
+  .stock-ficha { margin-block: 1rem; }
+}

@@ -12,7 +12,7 @@
 }
 .item-carrito .btn-group { max-width: 100%; }
 .item-carrito .btn-group .btn { padding: .35rem .55rem; }
-.detalle-imagen { width: 100%; max-height: 500px; object-fit: contain; border-radius: 12px; background: white; }
+
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid #795621;
   outline-offset: 3px;

@@ -77,6 +77,27 @@ describe('Componentes React de Mil Sabores', () => {
     expect(api.get).toHaveBeenCalledWith('/productos/torta')
     expect(screen.getByText('Stock disponible: 2')).toBeTruthy()
   })
+  it('permite borrar la cantidad y limita la suma al stock real', async () => {
+    spyOn(api, 'get').and.resolveTo({ data: torta })
+    montar(<Routes><Route path="/productos/:id" element={<DetalleProducto/>}/></Routes>, '/productos/torta')
+    const campo = await screen.findByLabelText('Cantidad')
+    const agregar = screen.getByRole('button', { name: 'Agregar al carrito' })
+    const cambiar = value => fireEvent.change(campo, { target: { value } })
+    for (const valor of ['0', '-1', '1.5', '3', '']) {
+      cambiar(valor)
+      expect(agregar.disabled).toBeTrue()
+    }
+    expect(campo.value).toBe('')
+    fireEvent.click(screen.getByLabelText('Aumentar cantidad'))
+    expect(campo.value).toBe('1')
+    fireEvent.click(agregar)
+    cambiar('2')
+    expect(agregar.disabled).toBeTrue()
+    cambiar('1')
+    fireEvent.click(agregar)
+    expect(campo.disabled).toBeTrue()
+    expect(screen.getByText('En tu carrito: 2')).toBeTruthy()
+  })
   it('muestra error de producto cuando la API falla', async () => {
     spyOn(api, 'get').and.rejectWith(new Error('Producto no encontrado'))
     montar(<Routes><Route path="/productos/:id" element={<DetalleProducto/>}/></Routes>, '/productos/inexistente')
