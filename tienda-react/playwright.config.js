@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { defineConfig } from '@playwright/test'
 
-const puertoApi = process.env.EFT_API_PORT || '18081'
+const puertoApi = process.env.EFT_API_PORT || '8081'
 const puertoWeb = process.env.EFT_WEB_PORT || '15173'
 const baseURL = `http://127.0.0.1:${puertoWeb}`
 const api = `http://127.0.0.1:${puertoApi}/api/v1`

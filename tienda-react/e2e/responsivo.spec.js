@@ -6,6 +6,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     const viewport = { width, height: 900 }
     await page.setViewportSize(viewport)
     const errores = []
+    page.on('console', msg => { if (msg.type() === 'error') errores.push(msg.text()) })
     page.on('pageerror', error => errores.push(error.message))
 
     for (const ruta of ['/', '/productos', '/productos/torta-chocolate', '/ofertas', '/blog',
@@ -34,14 +35,15 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     for (const rol of ['ADMIN', 'VENDEDOR']) {
       const contexto = await browser.newContext({ viewport, baseURL: page.url() })
       const panel = await contexto.newPage()
+      panel.on('console', msg => { if (msg.type() === 'error') errores.push(msg.text()) })
       panel.on('pageerror', error => errores.push(error.message))
       try {
         await ingresar(panel, rol)
         await verificarVista(panel)
-        for (const ruta of ['/admin/productos', '/admin/ordenes', '/admin/usuarios']) {
+        for (const ruta of ['/admin/productos', '/admin/ordenes', '/admin/usuarios', '/admin/mensajes']) {
           await panel.goto(ruta)
           await verificarVista(panel)
-          if (rol === 'VENDEDOR' && ruta === '/admin/usuarios') {
+          if (rol === 'VENDEDOR' && ['/admin/usuarios', '/admin/mensajes'].includes(ruta)) {
             await expect(panel.getByRole('heading', { name: 'Acceso denegado' })).toBeVisible()
           }
         }

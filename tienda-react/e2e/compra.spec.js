@@ -188,3 +188,34 @@ test('Swagger permite login, autorizar un Bearer y simular una compra', async ({
     await captura(page, '07-swagger-compra')
   }
 })
+
+test('Catálogo completo, alerta en el umbral y consulta administrativa del contacto', async ({ page, request }) => {
+  const errores = []
+  page.on('console', msg => { if (msg.type() === 'error') errores.push(msg.text()) })
+  page.on('pageerror', error => errores.push(error.message))
+  const lista = await (await request.get(api + '/productos')).json()
+  await page.goto('/productos')
+  const imagenes = page.locator('.imagen-producto')
+  await expect(imagenes).toHaveCount(lista.length)
+  expect(lista.length).toBeGreaterThan(0)
+  await imagenes.evaluateAll(imgs => Promise.all(imgs.map(i => i.decode())))
+  await page.goto('/contacto')
+  await page.getByLabel('Nombre completo').fill('Cliente de prueba')
+  await page.getByLabel('Mensaje', { exact: true }).fill('Consulta sobre tortas individuales')
+  await page.getByRole('button', { name: 'Enviar mensaje' }).click()
+  await expect(page.getByText(/Gracias/)).toBeVisible()
+  await ingresar(page, 'ADMIN')
+  await page.getByRole('link', { name: 'Mensajes de contacto' }).click()
+  await expect(page.getByText('Consulta sobre tortas individuales')).toBeVisible()
+  await captura(page, '08-contacto')
+  const p = lista.find(item => item.id === 'torta-chocolate')
+  const token = await apiLogin(request, 'ADMIN')
+  const r = await request.put(api + '/productos/' + p.id, {
+    headers: { Authorization: 'Bearer ' + token }, data: { ...p, stockCritico: p.stock },
+  })
+  expect(r.status()).toBe(200)
+  await page.goto('/admin')
+  await expect(page.getByRole('alert')).toContainText(p.nombre)
+  await captura(page, '09-stock')
+  expect(errores).toEqual([])
+})
