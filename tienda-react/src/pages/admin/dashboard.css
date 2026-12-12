@@ -1,0 +1,43 @@
+.indicadores, .analitica { display: grid; gap: 1.1rem; }
+.indicadores { grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); margin-bottom: 1.1rem; }
+.indicador span { display: flex; align-items: center; gap: .5rem; font-weight: bold; color: #80535b; }
+.indicador strong, .ventas > strong { display: block; font-size: clamp(1.45rem,2vw,2rem); letter-spacing: -.04em; margin-top: .5rem; }
+.indicador:first-child { background: #713143; color: white; border-color: #713143; }
+.indicador:first-child span { color: #ffe2e7; }
+.analitica { grid-template-columns: minmax(0,1.8fr) minmax(270px,1fr); }
+.analitica .panel-datos { min-width: 0; }
+.analitica .volver { margin-top: 1rem; }
+.cabecera-ventas, .inventario p { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.cabecera-ventas h2 { margin: 0; }
+.cabecera-ventas select { width: auto; font-size: .9rem; min-height: 38px; }
+.distribucion > div { display: grid; grid-template-columns: 1fr auto; margin-top: .8rem; gap: .3rem; }
+.distribucion progress { grid-column: span 2; accent-color: #ac5269; height: .55rem; width: 100%; border: 0; }
+.distribucion progress::-webkit-progress-bar { background: #f7ede9; border-radius: 1rem; }
+.distribucion progress::-webkit-progress-value { background: #ac5269; border-radius: 1rem; }
+.barras { display: flex; padding: 0; gap: .5rem; margin: 1rem 0 0; list-style: none; }
+.barras li { flex: 1; min-width: 0; text-align: center; font-size: .85rem; }
+.barras li div { display: flex; align-items: flex-end; height: 140px; margin-bottom: .5rem; border-bottom: 1px solid #dccac3; }
+.barras span { display: block; background: #b45470; border-radius: 6px 6px 0 0; width: 62%; height: var(--porcentaje); margin: auto auto 0; }
+.barras b { display: block; }
+.inventario ul { background: #fff1db; color: #804816; padding: 1rem 1rem 1rem 2rem; border-radius: .7rem; }
+.analitica:not(:has(.ventas)) .recientes { grid-area: 1 / 1 / 3 / 2; }
+@media(max-width:1099px) {
+  .analitica { grid-template-columns: minmax(0,1fr); }
+  .analitica:not(:has(.ventas)) .recientes { grid-area: auto; }
+  .indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:720px) {
+  .indicadores, .analitica { gap: .65rem; }
+  .indicador span { font-size: .87rem; }
+  .indicador svg { display: none; }
+  .barras { display: grid; }
+  .barras li { display: grid; align-items: center; grid-template-columns: 3.5rem 1fr 5rem; text-align: left; }
+  .barras b { text-align: right; }
+  .barras li div { grid-column: 2; grid-row: 1; height: 100%; margin: 0; background: #faf1ef; border: 0; }
+  .barras li span { width: var(--porcentaje); height: 100%; margin: 0; border-radius: 4px; }
+  .recientes table, .recientes tbody { display: block; }
+  .recientes thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .recientes tbody tr { display: grid; padding: .6rem; border-bottom: 1px solid #eaded7; }
+  .gestion .recientes .table [data-campo] { display: grid; grid-template-columns: 32% 1fr; padding: .35rem; border: none; }
+  .recientes [data-campo]::before { content: attr(data-campo); color: #765e58; }
+}

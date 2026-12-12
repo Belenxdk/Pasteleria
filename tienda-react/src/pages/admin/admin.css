@@ -108,11 +108,11 @@
   .gestion main > .table-responsive tbody tr {
     display: grid; margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid #eaded7; background: #fffefd; border-radius: 1rem;
   }
-  .gestion .table [data-campo] { display: grid; grid-template-columns: 28% minmax(0,1fr); gap: .2rem .6rem; padding: .45rem 0; border: 0; }
-  .gestion [data-campo]::before { content: attr(data-campo); color: #775e56; font-weight: bold; font-size: .84rem; grid-row: 1 / span 4; }
-  .gestion [data-campo] br { display: none; }
-  .gestion [data-campo] > * { grid-column: 2; justify-self: start; }
-  .gestion [data-campo] .d-flex { flex-wrap: wrap; }
+  .gestion main > .table-responsive [data-campo] { display: grid; grid-template-columns: 28% minmax(0,1fr); gap: .2rem .6rem; padding: .45rem 0; border: 0; }
+  .gestion main > .table-responsive [data-campo]::before { content: attr(data-campo); color: #775e56; font-weight: bold; font-size: .84rem; grid-row: 1 / span 4; }
+  .gestion main > .table-responsive [data-campo] br { display: none; }
+  .gestion main > .table-responsive [data-campo] > * { grid-column: 2; justify-self: start; }
+  .gestion main > .table-responsive [data-campo] .d-flex { flex-wrap: wrap; }
   .barra-gestion { gap: .65rem; }
 }
 @media(max-width:575px) {
