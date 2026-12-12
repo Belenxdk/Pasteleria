@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Button, Container, Spinner } from 'react-bootstrap'
-import { obtenerProducto } from '../../servicios/productos.js'
+import { listarProductos, obtenerProducto } from '../../servicios/productos.js'
 import { mensajeDeError } from '../../servicios/errores.js'
 import { useCarrito } from '../../context/CartContext.jsx'
 import PrecioProducto from '../../components/PrecioProducto.jsx'
 import Icono from '../../components/Icono.jsx'
+import { CarruselProductos } from '../../components/Carrusel.jsx'
 import './detalle.css'
 
 export default function DetalleProducto() {
@@ -15,6 +16,7 @@ export default function DetalleProducto() {
 
 function Ficha({ id }) {
   const { carrito, agregarAlCarrito } = useCarrito()
+  const [relacionados, setRelacionados] = useState([])
   const [producto, setProducto] = useState(null)
   const [error, setError] = useState('')
   const [agregado, setAgregado] = useState(false)
@@ -29,6 +31,18 @@ function Ficha({ id }) {
     }).catch(e => { if (vigente) setError(mensajeDeError(e)) })
     return () => { vigente = false }
   }, [id])
+
+  useEffect(() => {
+    if (!producto) return
+    let vigente = true
+    listarProductos().then(lista => {
+      if (!vigente) return
+      const otros = lista.filter(p => p.id !== id && p.activo !== false && p.stock > 0)
+      const categoria = otros.filter(p => p.categoria === producto.categoria)
+      setRelacionados(categoria.length ? categoria : otros.slice(0, 6))
+    }).catch(() => { /* El catálogo secundario no impide comprar el producto consultado. */ })
+    return () => { vigente = false }
+  }, [id, producto])
 
   const enCarrito = carrito.find(i => i.id === id)?.cantidad ?? 0
   const disponibles = Math.max(0, (producto?.stock ?? 0) - enCarrito)
@@ -91,5 +105,6 @@ function Ficha({ id }) {
           </div>
         </div>
       </article>}
+    <CarruselProductos titulo="También te puede gustar" productos={relacionados} />
   </Container>
 }

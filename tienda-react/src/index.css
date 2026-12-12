@@ -76,36 +76,6 @@ h1, h2, h3, h4, h5 {
   text-decoration: none;
 }
 
-/* Portada */
-.portada {
-  background:
-    linear-gradient(rgba(139, 69, 19, 0.4), rgba(139, 69, 19, 0.4)),
-    url("/img/productos/tienda.jpg") center/cover no-repeat;
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 2rem;
-  color: #fff;
-  margin-bottom: 2rem;
-}
-
-.portada-contenido {
-  max-width: 600px;
-}
-
-.portada h1 {
-  color: #fff;
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
-}
-
-.portada p {
-  font-size: 1.1rem;
-  margin-bottom: 1.5rem;
-}
-
 .btn-primario {
   --bs-btn-bg: var(--color-acento-1);
   --bs-btn-border-color: var(--color-acento-1);
@@ -174,15 +144,6 @@ h1, h2, h3, h4, h5 {
   background-color: var(--color-acento-2);
   border-color: var(--color-acento-2);
   color: #fff;
-}
-
-.historia{
-  background-color: #fff;
-  padding: 3rem 0;
-  margin-top: 3rem;
-}
-.historia img{
-  border-radius: 12px;
 }
 
 .pie{

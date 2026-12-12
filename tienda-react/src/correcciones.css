@@ -1,6 +1,6 @@
 /* Los elementos flex/grid deben poder encogerse sin extender el viewport. */
 #root, #root > *, .encabezado .navbar-collapse, .encabezado .navbar-nav,
-.row > *, .card, .card-body, .table-responsive, .portada-contenido { min-width: 0; }
+.row > *, .card, .card-body, .table-responsive { min-width: 0; }
 #root > *, img, svg, iframe, .form-control, .form-select { max-width: 100%; }
 .card-body, .pie, main, .item-carrito, .encabezado { overflow-wrap: anywhere; }
 .table-responsive { width: 100%; overflow-x: auto; }
@@ -27,7 +27,5 @@
 @media (max-width: 767.98px) {
   .encabezado .logo { white-space: normal; font-size: 1.15rem; max-width: 70%; margin-right: .25rem; }
   .encabezado .container-fluid { padding-inline: .75rem !important; }
-  .portada { padding: 1rem; min-height: 45vh; }
-  .portada h1 { font-size: 1.9rem; }
   .historia-caja, .caja-contacto { padding: 1rem; }
 }
