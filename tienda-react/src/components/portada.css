@@ -58,24 +58,51 @@
 .portada :is(.flechas,.puntos) { position: absolute; bottom: 1.8rem; left: var(--margen); height: 42px; }
 .portada .puntos { left: calc(var(--margen) + 110px); }
 .historia {
-  background: #552e26;
-  color: #fff6eb;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
+  position: fixed;
+  z-index: 1010;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
 }
-.foto-historia { position: relative; height: 100%; min-height: 350px; overflow: hidden; }
-.foto-historia img {
+.historia button { border: 0; background: #713143; color: white; }
+.historia button:hover { background: #522c24; }
+.pestana {
+  writing-mode: vertical-rl;
+  padding: 1rem .6rem;
+  border-radius: 1rem 0 0 1rem;
+  font-weight: bold;
+  font-size: .9rem;
+  letter-spacing: .04em;
+  transform: translateX(4px);
+  transition: transform .22s;
+}
+.pestana:is(:hover,:focus-visible) { transform: none; }
+#historia-panel {
   position: absolute;
-  width: 100%;
-  height: calc(100% + 54px);
-  top: -54px;
-  object-fit: cover;
-  transform: translateY(var(--desplazamiento, 0px));
+  right: 100%;
+  top: 50%;
+  width: min(365px, 84vw);
+  max-height: min(72dvh, 620px);
+  overflow: auto;
+  background: #fffaf3;
+  border-radius: 1.3rem;
+  box-shadow: 0 10px 48px #381b1833;
+  transform: translate(110%, -50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .22s, opacity .2s, visibility .22s;
 }
-.historia div:last-child { padding: clamp(2rem, 6vw, 6rem); max-width: 680px; }
-.historia h2 { font: 500 clamp(2rem, 3vw, 3rem) Georgia, serif; color: #fff6eb; }
-.historia p { margin: 1.2rem 0 1.7rem; line-height: 1.7; }
+.abierta #historia-panel { transform: translate(0, -50%); visibility: visible; opacity: 1; }
+#historia-panel img { width: 100%; aspect-ratio: 1.8; object-fit: cover; }
+#historia-panel div { padding: 1.5rem; }
+#historia-panel h2 { margin-block: .4rem 1rem; }
+.cerrar-historia { position: absolute; top: .8rem; right: .8rem; width: 40px; height: 40px; border-radius: 50%; font-size: 1.5rem; }
+@media (max-width: 1023px) {
+  .historia { position: absolute; top: 7rem; transform: none; }
+  .pestana { writing-mode: horizontal-tb; transform: none; padding: .7rem 1rem; }
+  #historia-panel { right: .7rem; top: 3.2rem; transform: translateX(10px); max-height: calc(100dvh - 11rem); }
+  .abierta #historia-panel { transform: none; }
+}
 @media (max-width: 760px) {
   .banner { grid-template-columns: 100%; grid-template-rows: minmax(230px, 33svh) auto; }
   .foto-portada { grid-row: 1; border-radius: 0; }
@@ -85,7 +112,4 @@
   .mensaje-portada p { margin-bottom: 1rem; font-size: 1rem; }
   .antetitulo { font-size: .67rem; }
   .portada :is(.flechas,.puntos) { bottom: 1.25rem; }
-  .historia { grid-template-columns: 100%; }
-  .foto-historia { min-height: 230px; }
-  .historia div:last-child { padding: 1.8rem 5%; }
 }

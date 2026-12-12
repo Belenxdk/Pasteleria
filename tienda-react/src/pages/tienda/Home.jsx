@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Button, Spinner, Alert } from 'react-bootstrap'
-import FondoMovil from '../../components/FondoMovil.jsx'
+import { Spinner, Alert } from 'react-bootstrap'
+import Historia from '../../components/Historia.jsx'
 import Portada from '../../components/Portada.jsx'
 import { CarruselProductos } from '../../components/Carrusel.jsx'
 import { listarProductos } from '../../servicios/productos.js'
@@ -35,17 +34,7 @@ export default function Home() {
       !catalogo && <div className="text-center py-4"><Spinner role="status" /></div>}
     <CarruselProductos titulo="Nuestros favoritos" productos={destacados} />
     <CarruselProductos titulo="Ofertas" productos={ofertas} />
-    <section className="historia">
-      <FondoMovil className="foto-historia" origen={1}>
-        <img src="/img/productos/tienda.jpg" alt="Fachada de la pastelería" loading="lazy" />
-      </FondoMovil>
-      <div>
-        <h2>Nuestra historia</h2>
-        <p>Desde 1950, Pastelería Mil Sabores acompaña los momentos más importantes de nuestros clientes.
-          Comenzamos como un pequeño local familiar y hoy seguimos fieles a las mismas recetas artesanales.</p>
-        <Button as={Link} to="/nosotros" className="btn-primario">Conócenos más</Button>
-      </div>
-    </section>
+    <Historia />
     <CarruselProductos titulo="Te recomendamos" productos={recomendaciones} />
   </main>
 }

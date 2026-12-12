@@ -92,8 +92,6 @@ main.container:not(.detalle,.checkout,.mis-compras,.blog-articulo) { width: min(
   padding: .8rem 1.65rem;
 }
 .btn-filtro.activo { background: var(--color-acento-2); border-color: var(--color-acento-2); color: white; }
-.historia .btn-primario { background: #ffdee5; color: #522c24; border: none; }
-.historia .btn-primario:hover { background: white; }
 .form-control, .form-select { border-color: #d9c9be; border-radius: .65rem; min-height: 44px; color: #4b322b; }
 .form-control:focus, .form-select:focus { border-color: var(--frambuesa); box-shadow: 0 0 0 .2rem #bd527329; }
 #root :is(a,button,input[type=radio]):focus-visible {
