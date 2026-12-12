@@ -232,6 +232,23 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
     }
   })
 
+  it('muestra una etapa de la historia a la vez y conserva misión y visión', () => {
+    mostrar('/nosotros')
+    const historia = within(screen.getByRole('main'))
+    for (const [etapa, titulo] of [
+      ['1950', 'Un pequeño local en Santiago'],
+      ['En familia', 'Recetas de familia'],
+      ['Hoy', 'La tradición sigue en tu mesa'],
+    ]) {
+      const opcion = historia.getByRole('radio', { name: etapa })
+      if (etapa !== '1950') fireEvent.click(opcion)
+      expect(opcion.checked).toBeTrue()
+      expect(historia.getByRole('heading', { level: 3 }).textContent).toBe(titulo)
+    }
+    expect(historia.getByRole('heading', { name: 'Misión' })).toBeTruthy()
+    expect(historia.getByRole('heading', { name: 'Visión' })).toBeTruthy()
+  })
+
   it('muestra las opciones autorizadas en el panel de cada rol', async () => {
     await sesion('ADMIN')
     const vista = mostrar('/admin')

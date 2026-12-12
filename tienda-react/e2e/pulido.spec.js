@@ -29,6 +29,34 @@ test('La historia se abre solo por decisión del visitante y se puede cerrar de 
   expect(errores).toEqual([])
 })
 
+test('Nosotros permite recorrer la historia con teclado y continuar hacia productos o contacto', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/nosotros')
+  await verificarVista(page)
+  const main = page.getByRole('main')
+  const foto = page.locator('.nosotros-panorama img')
+  const transformacion = await foto.evaluate(el => getComputedStyle(el).transform)
+  await main.getByRole('link', { name: 'Recorre nuestra historia' }).click()
+  await expect(page.locator('#recorrido')).toBeFocused()
+  await expect(page.locator('#recorrido')).toBeInViewport({ ratio: .6 })
+  await expect(foto).toHaveCSS('transform', transformacion)
+  await page.keyboard.press('Tab')
+  await expect(main.getByRole('radio', { name: '1950' })).toBeFocused()
+  const valores = main.getByRole('region', { name: 'Nuestros valores' })
+  const posicion = await valores.evaluate(el => el.offsetTop)
+  for (const etapa of ['En familia', 'Hoy']) {
+    await page.keyboard.press('ArrowRight')
+    await expect(main.getByRole('radio', { name: etapa })).toBeChecked()
+    expect(await valores.evaluate(el => el.offsetTop)).toBe(posicion)
+  }
+  await main.getByRole('link', { name: 'Descubrir nuestros productos' }).click()
+  await expect(page).toHaveURL('/productos')
+  await page.goBack()
+  await main.getByRole('link', { name: 'Contáctanos' }).click()
+  await expect(page).toHaveURL('/contacto')
+})
+
 test('Búsqueda rápida, filtros combinados y favoritos persistentes', async ({ page }) => {
   await page.goto('/productos')
   const busqueda = page.getByLabel('Buscar productos')
