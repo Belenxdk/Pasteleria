@@ -121,6 +121,8 @@ describe('Rutas, checkout, registro y panel con API unitaria', () => {
       ['Correo electrónico', 'ana@gmail.com'], ['Contraseña (mínimo 6 caracteres)', 'cualquiera'],
       ['Confirmar contraseña', 'cualquiera'],
     ]) escribir(label, value)
+    escribir('Región', 'Valparaíso')
+    escribir('Comuna', 'Valparaíso')
     post.and.rejectWith({ response: { status: 400, data: { mensaje: 'Revisa los datos marcados',
       campos: { run: 'El RUN no está disponible' } } } })
     pulsar('Registrarme')

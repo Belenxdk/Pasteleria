@@ -1,6 +1,6 @@
 export function validarRun(valor = '') {
   const run = valor.trim().toUpperCase()
-  if (!/^\d{7,8}[\dK]$/.test(run)) return false
+  if (!/^\d{6,8}[\dK]$/.test(run)) return false
 
   let suma = 0
   let multiplicador = 2

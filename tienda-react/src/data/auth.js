@@ -68,10 +68,11 @@ export function iniciarSesion(email, password) {
   return autenticar('/auth/login', { email: email.trim().toLowerCase(), password })
 }
 
-export function registrarse({ nombre, email, password, run, apellidos, direccion, fechaNacimiento }) {
+export function registrarse({ nombre, email, password, run, apellidos, direccion, region, comuna, fechaNacimiento }) {
   return autenticar('/auth/registro', {
     nombre: nombre.trim(), email: email.trim().toLowerCase(), password,
-    run: run.trim().toUpperCase(), apellidos: apellidos.trim(), direccion: direccion.trim(), fechaNacimiento,
+    run: run.trim().toUpperCase(), apellidos: apellidos.trim(), direccion: direccion.trim(), fechaNacimiento: fechaNacimiento || null,
+    ...(region ? { region, comuna } : {}),
   })
 }
 

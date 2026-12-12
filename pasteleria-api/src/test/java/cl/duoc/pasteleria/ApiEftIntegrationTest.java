@@ -128,6 +128,8 @@ class ApiEftIntegrationTest {
                 "run", "123456784", "nombre", "Rosa", "apellidos", "Dulce",
                 "email", UUID.randomUUID() + "@gmail.com", "direccion", "Calle Dulce 25",
                 "fechaNacimiento", "1994-02-28", "password", UUID.randomUUID().toString().substring(0, 10), "rol", "ADMIN"));
+        registro.put("region", "Valparaíso");
+        registro.put("comuna", "Valparaíso");
         assertTrue(respuesta("POST", "/auth/registro", null, registro, 400).at("/campos/run").asText().contains("verificador"));
         registro.put("run", "123456785");
         registro.put("fechaNacimiento", "1994-02-30");
@@ -135,12 +137,14 @@ class ApiEftIntegrationTest {
         registro.put("fechaNacimiento", LocalDate.now().plusDays(3).toString());
         assertTrue(respuesta("POST", "/auth/registro", null, registro, 400).get("campos").has("fechaNacimiento"));
         registro.remove("fechaNacimiento");
-        assertTrue(respuesta("POST", "/auth/registro", null, registro, 400).get("campos").has("fechaNacimiento"));
-        registro.put("fechaNacimiento", "1994-02-28");
+        registro.put("comuna", "Santiago");
+        assertTrue(respuesta("POST", "/auth/registro", null, registro, 400).get("campos").has("comuna"));
+        registro.put("comuna", "Valparaíso");
         var alta = respuesta("POST", "/auth/registro", null, registro, 201);
         assertEquals("CLIENTE", alta.get("rol").asText());
         var cuenta = usuarios.findByEmail(registro.get("email").toString()).orElseThrow();
-        assertEquals(LocalDate.of(1994, 2, 28), cuenta.getFechaNacimiento());
+        assertNull(cuenta.getFechaNacimiento());
+        assertEquals("Valparaíso", cuenta.getComuna());
         assertNotEquals(registro.get("password"), cuenta.getPassword());
         assertTrue(encoder.matches(registro.get("password").toString(), cuenta.getPassword()));
         respuesta("POST", "/auth/registro", null, registro, 409);
@@ -199,6 +203,8 @@ class ApiEftIntegrationTest {
                 "email", UUID.randomUUID() + "@gmail.com", "direccion", "Calle 25",
                 "fechaNacimiento", "1990-03-12", "password", UUID.randomUUID().toString().substring(0, 12),
                 "rol", "VENDEDOR"));
+        datos.put("region", "Valparaíso");
+        datos.put("comuna", "Valparaíso");
         var alta = respuesta("POST", "/usuarios", admin, datos, 201);
         assertEquals("VENDEDOR", alta.get("rol").asText());
         assertFalse(alta.has("password"));

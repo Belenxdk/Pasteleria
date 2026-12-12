@@ -9,6 +9,7 @@ import {
   eliminarUsuario,
 } from "../../servicios/usuarios.js";
 import { mensajeDeError } from "../../servicios/errores.js";
+import Ubicacion from "../../components/Ubicacion.jsx";
 import { hoyLocal, validarRun } from "../../utils/registro.js";
 
 const formularioVacio = {
@@ -16,6 +17,8 @@ const formularioVacio = {
   nombre: "",
   apellidos: "",
   direccion: "",
+  region: "",
+  comuna: "",
   email: "",
   fechaNacimiento: "",
   password: "",
@@ -78,7 +81,7 @@ function UsuariosAdmin() {
 
   function manejarCambio(evento) {
     const { name, value } = evento.target;
-    setFormulario((actual) => ({ ...actual, [name]: value }));
+    setFormulario((actual) => ({ ...actual, [name]: value, ...(name === "region" ? { comuna: "" } : {}) }));
     setMensaje("");
     setError("");
   }
@@ -89,6 +92,8 @@ function UsuariosAdmin() {
       run: usuario.run ?? "",
       nombre: usuario.nombre,
       apellidos: usuario.apellidos ?? "",
+      region: usuario.region ?? "",
+      comuna: usuario.comuna ?? "",
       direccion: usuario.direccion ?? "",
       email: usuario.email,
       fechaNacimiento: usuario.fechaNacimiento ?? "",
@@ -129,7 +134,17 @@ function UsuariosAdmin() {
       setError("Completa los apellidos y la dirección.");
       return;
     }
+    const anterior = usuarios.find(u => u.id === idEditando);
+    if (email !== anterior?.email && !/^[^\s@]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/i.test(email)) {
+      setError("Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com");
+      return;
+    }
+    if (password && (!password.trim() || new TextEncoder().encode(password).length > 72)) {
+      setError("Usa una contraseña no vacía de hasta 72 bytes");
+      return;
+    }
     const datos = {
+      ...(formulario.region ? { region: formulario.region, comuna: formulario.comuna } : {}),
       nombre, email, rol: formulario.rol,
       ...(formulario.run.trim() ? { run: formulario.run.trim().toUpperCase() } : {}),
       ...(formulario.apellidos.trim() ? { apellidos: formulario.apellidos.trim() } : {}),
@@ -229,13 +244,13 @@ function UsuariosAdmin() {
           <div className="col-12 col-md-6">
             <label className="form-label" htmlFor="usuario-nacimiento">Fecha de nacimiento</label>
             <input id="usuario-nacimiento" name="fechaNacimiento" className="form-control" type="date"
-              value={formulario.fechaNacimiento} onChange={manejarCambio} max={hoyLocal()} required={idEditando === null} />
+              value={formulario.fechaNacimiento} onChange={manejarCambio} max={hoyLocal()} />
           </div>
           <div className="col-12 col-md-6">
             <label className="form-label" htmlFor="usuario-password">Contraseña</label>
             <input id="usuario-password" name="password" className="form-control" type="password"
               value={formulario.password} onChange={manejarCambio}
-              minLength={idEditando === null ? 6 : undefined}
+              minLength={6} maxLength={50}
               required={idEditando === null} autoComplete="new-password" />
           </div>
           <div className="col-12 col-md-6">
@@ -247,6 +262,7 @@ function UsuariosAdmin() {
               <option value="ADMIN">Administrador</option>
             </select>
           </div>
+          <Ubicacion datos={formulario} cambiar={manejarCambio} obligatorio={idEditando === null || Boolean(usuarios.find(u => u.id === idEditando)?.region)} />
         </div>
 
         <div className="mt-3 d-flex gap-2">
@@ -278,7 +294,7 @@ function UsuariosAdmin() {
                   <td>{usuario.nombre}</td>
                   <td>{usuario.apellidos ?? "—"}</td>
                   <td>{usuario.email}</td>
-                  <td>{usuario.direccion ?? "—"}</td>
+                  <td>{[usuario.direccion, usuario.comuna, usuario.region].filter(Boolean).join(", ") || "—"}</td>
                   <td>{nombreRol[usuario.rol] ?? usuario.rol}</td>
                   <td>
                     <div className="d-flex flex-wrap gap-2">

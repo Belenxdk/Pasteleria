@@ -21,6 +21,27 @@ import java.util.Locale;
 
 @Service
 public class UsuarioService {
+    private static final tools.jackson.databind.JsonNode ZONAS = new tools.jackson.databind.ObjectMapper()
+            .readTree(UsuarioService.class.getResourceAsStream("/zonas.json"));
+
+    private static void ubicacion(Usuario u, String region, String comuna) {
+        if (region == null || !ZONAS.has(region))
+            throw new CampoInvalidoException("region", "Selecciona una región válida");
+        for (var zona : ZONAS.get(region)) {
+            if (zona.asText().equals(comuna)) {
+                u.setRegion(region);
+                u.setComuna(comuna);
+                return;
+            }
+        }
+        throw new CampoInvalidoException("comuna", "La comuna no pertenece a la región");
+    }
+
+    private static void validarCorreo(String email) {
+        if (!email.matches("[^\\s@]+@(duoc\\.cl|profesor\\.duoc\\.cl|gmail\\.com)"))
+            throw new CampoInvalidoException("email", "Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com");
+    }
+
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
@@ -34,7 +55,7 @@ public class UsuarioService {
     @Transactional
     public LoginResponse registrar(RegistroRequest r) {
         Usuario usuario = guardarNuevo(r.run(), r.nombre(), r.apellidos(),
-                r.email(), r.direccion(), r.fechaNacimiento(), r.password(), Rol.CLIENTE);
+                r.email(), r.direccion(), r.region(), r.comuna(), r.fechaNacimiento(), r.password(), Rol.CLIENTE);
         return new LoginResponse(jwt.generar(usuario), usuario.getNombre(),
                 usuario.getEmail(), usuario.getRol().name());
     }
@@ -49,13 +70,20 @@ public class UsuarioService {
     @Transactional
     public Usuario crear(UsuarioNuevo r) {
         return guardarNuevo(r.run(), r.nombre(), r.apellidos(),
-                r.email(), r.direccion(), r.fechaNacimiento(), r.password(), r.rol());
+                r.email(), r.direccion(), r.region(), r.comuna(), r.fechaNacimiento(), r.password(), r.rol());
     }
 
     @Transactional
     public Usuario actualizar(Long id, UsuarioEdicion r) {
+        var admins = usuarios.bloquearAdministradores();
         Usuario u = usuarios.bloquearPorId(id).orElseThrow(() -> usuarioNoEncontrado(id));
+        if (u.getRol() == Rol.ADMIN && r.rol() != Rol.ADMIN &&
+                admins.stream().noneMatch(a -> !id.equals(a.getId()) && a.puedeAutenticarse())) {
+            throw new ConflictoException("Debe quedar al menos un administrador activo");
+        }
+        if (r.region() != null || r.comuna() != null) ubicacion(u, r.region(), r.comuna());
         String email = r.email().trim().toLowerCase(Locale.ROOT);
+        if (!email.equalsIgnoreCase(u.getEmail())) validarCorreo(email);
         usuarios.findByEmail(email)
                 .filter(otro -> !otro.getId().equals(id))
                 .ifPresent(otro -> { throw new ConflictoException("Ya existe un usuario con ese correo"); });
@@ -97,7 +125,8 @@ public class UsuarioService {
     }
 
     private Usuario guardarNuevo(String runSinValidar, String nombre, String apellidos,
-                                 String emailSinNormalizar, String direccion, LocalDate fechaNacimiento, String clave, Rol rol) {
+                                 String emailSinNormalizar, String direccion,
+                                 String region, String comuna, LocalDate fechaNacimiento, String clave, Rol rol) {
         String run = normalizarYValidarRun(runSinValidar);
         String email = emailSinNormalizar.trim().toLowerCase(Locale.ROOT);
         if (usuarios.existsByEmail(email)) throw new ConflictoException("Ya existe un usuario con ese correo");
@@ -107,6 +136,8 @@ public class UsuarioService {
         u.setNombre(nombre.trim());
         u.setApellidos(apellidos.trim());
         u.setEmail(email);
+        validarCorreo(email);
+        ubicacion(u, region, comuna);
         u.setDireccion(direccion.trim());
         u.setFechaNacimiento(fechaNacimiento);
         u.setPassword(hash(clave));
@@ -128,7 +159,7 @@ public class UsuarioService {
 
     private String normalizarYValidarRun(String valor) {
         String run = valor == null ? "" : valor.trim().toUpperCase(Locale.ROOT);
-        if (!run.matches("[0-9]{7,8}[0-9K]")) {
+        if (!run.matches("[0-9]{6,8}[0-9K]")) {
             throw new CampoInvalidoException("run", "RUN inválido, sin puntos ni guion");
         }
         int suma = 0, multiplicador = 2;

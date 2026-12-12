@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { registrarse } from "../../data/auth.js";
+import Ubicacion from "../../components/Ubicacion.jsx";
 import { hoyLocal, validarRun } from "../../utils/registro.js";
 
 const formularioInicial = {
@@ -8,6 +9,8 @@ const formularioInicial = {
   nombre: "",
   apellidos: "",
   direccion: "",
+  region: "",
+  comuna: "",
   email: "",
   password: "",
   confirmarPassword: "",
@@ -34,7 +37,10 @@ function validar(f) {
   if (!/^[^\s@]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/i.test(f.email.trim())) {
     errores.email = "Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com";
   }
-  if (!f.fechaNacimiento || f.fechaNacimiento > hoyLocal()) errores.fechaNacimiento = "Ingresa una fecha de nacimiento válida";
+  if (f.fechaNacimiento > hoyLocal()) errores.fechaNacimiento = "Ingresa una fecha de nacimiento válida";
+  if (!f.region) errores.region = "Selecciona una región";
+  if (!f.comuna) errores.comuna = "Selecciona una comuna";
+  if (!f.password.trim() || new TextEncoder().encode(f.password).length > 72) errores.password = "Usa una contraseña no vacía de hasta 72 bytes";
   if (f.password.length < 6) {
     errores.password = "La contraseña debe tener al menos 6 caracteres";
   }
@@ -54,7 +60,7 @@ function Registro() {
 
   function manejarCambio(evento) {
     const { name, value } = evento.target;
-    setFormulario((actual) => ({ ...actual, [name]: value }));
+    setFormulario((actual) => ({ ...actual, [name]: value, ...(name === "region" ? { comuna: "" } : {}) }));
     setErrores((actuales) => ({ ...actuales, [name]: "" }));
     setErrorGeneral("");
   }
@@ -114,7 +120,7 @@ function Registro() {
                       onChange={manejarCambio}
                       aria-invalid={Boolean(errores[campo.nombre])}
                       autoComplete={campo.tipo === "password" ? "new-password" : undefined}
-                      required
+                      required={campo.tipo !== "date"}
                     />
                     {errores[campo.nombre] && (
                       <div className="invalid-feedback" id={`error-${campo.nombre}`}>{errores[campo.nombre]}</div>
@@ -122,6 +128,7 @@ function Registro() {
                   </div>
                 ))}
 
+                <Ubicacion datos={formulario} cambiar={manejarCambio} errores={errores} obligatorio />
                 <button type="submit" className="btn btn-success w-100" disabled={enviando}>
                   {enviando ? "Creando cuenta..." : "Registrarme"}
                 </button>

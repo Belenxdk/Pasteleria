@@ -122,6 +122,11 @@ test('Registro muestra el RUN inválido y verifica la sesión de una cuenta nuev
     ['Dirección', 'Calle Dulce 25'],
   ]
   for (const [campo, valor] of datos) await page.getByLabel(campo, { exact: true }).fill(valor)
+  await page.getByLabel('Región').selectOption({ label: 'Valparaíso' })
+  await page.getByLabel('Comuna').selectOption({ label: 'Valparaíso' })
+  await page.getByLabel('Región').selectOption({ label: 'Región Metropolitana de Santiago' })
+  await expect(page.getByLabel('Comuna')).toHaveValue('')
+  await page.getByLabel('Comuna').selectOption({ label: 'Santiago' })
   const clave = randomUUID().slice(0, 10)
   await page.getByLabel('Contraseña (mínimo 6 caracteres)', { exact: true }).fill(clave)
   await page.getByLabel('Confirmar contraseña', { exact: true }).fill(clave)

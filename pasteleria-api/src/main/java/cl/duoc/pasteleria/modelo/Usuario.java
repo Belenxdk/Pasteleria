@@ -24,6 +24,14 @@ public class Usuario {
 
     @Column(length = 300)
     private String direccion;
+    private String region;
+    private String comuna;
+
+    public String getRegion() { return region; }
+    public void setRegion(String region) { this.region = region; }
+    public String getComuna() { return comuna; }
+    public void setComuna(String comuna) { this.comuna = comuna; }
+
     private LocalDate fechaNacimiento;
     private Boolean credencialConfigurada;
 
