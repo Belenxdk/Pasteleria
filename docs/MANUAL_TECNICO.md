@@ -23,16 +23,30 @@ erDiagram
         bigint id PK
         string run UK
         string email UK
+        string region
+        string comuna
+        string version_sesion
         date fecha_nacimiento
         string password "hash BCrypt"
         string rol
     }
     PRODUCTO {
         string id PK
+        string codigo
+        integer stock_critico
         integer stock
-        integer precio
-        integer precio_anterior
+        decimal precio
+        decimal precio_anterior
         boolean activo
+    }
+    MENSAJE {
+        bigint id PK
+        string nombre
+        string correo
+        string telefono
+        string asunto
+        string mensaje
+        datetime fecha
     }
     ORDENES {
         string id PK
@@ -42,16 +56,16 @@ erDiagram
         string estado
         string estado_pago
         string direccion
-        integer subtotal
-        integer descuento
-        integer total
+        decimal subtotal
+        decimal descuento
+        decimal total
     }
     ORDEN_ITEMS {
         string orden_id FK
         string producto_id
         integer cantidad
-        integer precio_unitario
-        integer descuento
+        decimal precio_unitario
+        decimal descuento
     }
 ```
 
@@ -79,9 +93,17 @@ flowchart TD
 
 ## Configuración y mantenibilidad
 
-La raíz de Axios se resuelve al arrancar Vite o crear el build. En producción `/api/v1` exige que la infraestructura enrute ese prefijo hacia Spring Boot. El backend decide roles y estado en cada solicitud. No usa cookies de autenticación. Las cuentas iniciales migradas requieren una contraseña suministrada externamente. Las cuentas existentes mantienen el hash y admiten fecha de nacimiento vacía hasta su edición.
+La raíz de Axios se resuelve al arrancar Vite o crear el build. En producción `/api/v1` exige que la infraestructura enrute ese prefijo hacia Spring Boot. El backend decide roles y estado en cada solicitud. No usa cookies de autenticación. Las cuentas iniciales migradas requieren una contraseña suministrada externamente. Las cuentas existentes mantienen el hash y admiten fecha de nacimiento opcional.
 
-Spring está configurado con `DB_DDL_AUTO=update` para ampliar la base académica. Antes del primer arranque sobre una base existente, conserva un respaldo. Para pruebas usa H2 y `create-drop`. Para las secretas se usan variables de entorno. Configura los orígenes de desarrollo mediante `CORS_ORIGINS`. El script enlaza los servicios al loopback.
+Spring está configurado con `DB_DDL_AUTO=update` para ampliar la base académica. Antes del primer arranque sobre una base existente, conserva un respaldo. Para pruebas usa H2 y `create-drop`. Para los secretos se usan variables de entorno. Configura los orígenes de desarrollo mediante `CORS_ORIGINS`. El inicio de demostración del README limita el backend a la máquina local.
+
+## Decisiones de implementación
+
+El anexo propone contraseñas de 4 a 10 caracteres. Para conservar la protección existente, las altas y cambios exigen de 6 a 50 caracteres con un máximo de 72 bytes UTF-8 por BCrypt. La configuración inicial requiere al menos 12 caracteres. El ingreso admite credenciales existentes. La API consulta el rol vigente en cada petición. Cinco minutos antes del vencimiento se ofrece renovar con la contraseña. El JWT vigente por sí solo no permite prolongar la sesión. Renovar o cambiar la clave invalida los JWT anteriores de la cuenta.
+
+Los dos archivos `zonas.json` se obtienen de `Tienda/data/zonas.js` del Anexo 2. Se distribuyen en ambos proyectos para permitir su ejecución independiente. Las columnas nuevas del perfil admiten nulos históricos. El checkout guarda una instantánea de la dirección completa de hasta 900 caracteres. La dirección alternativa no cambia el perfil ni aplica recargos.
+
+Los precios CLP se guardan con BigDecimal y dos decimales para admitir el caso del anexo sin redondear cada línea. La entrada permite hasta doce dígitos enteros. Los importes enteros se muestran sin fracción. La compra es simulada. El descuento corresponde a la diferencia entre precio anterior y actual multiplicada por la cantidad. No se han definido edad, cupones ni acumulación en los anexos revisados.
 
 ## Mapa de archivos
 

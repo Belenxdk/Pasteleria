@@ -12,7 +12,7 @@ React, Vite, React Bootstrap y React Router. Se conecta a la API Spring Boot inc
 
 ## Funciones
 
-El catálogo y el carrito mantienen la identidad visual original. El checkout cotiza con la API, pide la dirección y simula un pago aprobado o rechazado. Mis compras permite a cada cliente consultar su historial. El ingreso obtiene la identidad y el rol actual con `GET /auth/me`. El vendedor puede consultar productos y órdenes. El administrador gestiona usuarios, catálogo y estados de las órdenes. El registro incorpora la fecha de nacimiento y presenta los errores del servidor por campo.
+El catálogo y el carrito mantienen la identidad visual original. El checkout cotiza con la API, pide la dirección y simula un pago aprobado o rechazado. Mis compras permite a cada cliente consultar su historial. El ingreso obtiene la identidad y el rol actual con `GET /auth/me`. El vendedor puede consultar productos y órdenes. El administrador gestiona usuarios, catálogo y estados de las órdenes. El registro valida región y comuna. La fecha de nacimiento es opcional. El administrador consulta el stock crítico y los mensajes de contacto. El checkout ofrece la dirección registrada o una alternativa.
 
 ## Pruebas
 

@@ -53,7 +53,13 @@ npm.cmd run test:e2e
 npm.cmd run informe:cobertura
 ```
 
-Karma puede usar Chrome o Edge mediante `CHROME_BIN`. El backend de Playwright exige el JAR anterior e inicia una base H2 aislada. Los puertos E2E predeterminados son 18081 y 15173.
+Karma puede usar Chrome o Edge mediante `CHROME_BIN`. El backend de Playwright exige el JAR anterior e inicia una base H2 aislada. Detén la API local antes de ejecutar Playwright. Las pruebas usan 8081 y 15173. Para ejecutar los dos ZIP juntos, extrae las carpetas `tienda-react` y `pasteleria-api` en el mismo directorio.
+
+## Entrega DSY1104
+
+- [Frontend en GitHub](https://github.com/Belenxdk/Pasteleria/tree/edu-correcciones-eft/tienda-react)
+- [Backend en GitHub](https://github.com/Belenxdk/Pasteleria/tree/edu-correcciones-eft/pasteleria-api)
+- [Pruebas y cobertura](tienda-react/docs/Informe_testing_Pasteleria.md) e [informe de Istanbul](tienda-react/docs/Informe_cobertura_actualizado.html).
 
 ## Documentos
 
