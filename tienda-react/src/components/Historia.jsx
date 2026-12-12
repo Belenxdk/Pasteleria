@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import './historia.css'
 import Icono from './Icono.jsx'
 
 export default function Historia() {
   const [abierto, abrir] = useState(false)
   const zona = useRef(null)
-  const pestaña = useRef(null)
+  const sello = useRef(null)
 
   useEffect(() => {
     if (!abierto) return
@@ -16,11 +17,14 @@ export default function Historia() {
     function tecla(e) {
       if (e.key === 'Escape') {
         abrir(false)
-        pestaña.current.focus({ preventScroll: true })
+        sello.current.focus({ preventScroll: true })
       }
     }
     function desplazar() {
-      if (Math.abs(window.scrollY - inicio) > 32) abrir(false)
+      if (Math.abs(window.scrollY - inicio) > 32) {
+        if (zona.current.contains(document.activeElement)) sello.current.focus({ preventScroll: true })
+        abrir(false)
+      }
     }
     document.addEventListener('pointerdown', fuera)
     document.addEventListener('focusin', fuera)
@@ -35,18 +39,21 @@ export default function Historia() {
   }, [abierto])
 
   return <aside ref={zona} className={'historia' + (abierto ? ' abierta' : '')}>
-    <button ref={pestaña} className="pestana" aria-expanded={abierto} aria-controls="historia-panel"
-      onClick={() => abrir(!abierto)}>Nuestra historia</button>
-    <div id="historia-panel" inert={!abierto}>
-      <img src="/img/productos/tienda.jpg" alt="Fachada de la pastelería" loading="lazy" />
-      <button className="cerrar-historia" aria-label="Cerrar historia"
-        onClick={() => { abrir(false); pestaña.current.focus({ preventScroll: true }) }}>×</button>
-      <div>
-        <span className="antetitulo">Desde 1950</span>
+    <div className="postal">
+      <button ref={sello} type="button" className="matasellos" aria-label="Nuestra historia"
+        aria-expanded={abierto} aria-controls="historia-panel" onClick={() => abrir(!abierto)}>
+        Desde <strong>1950</strong>
+      </button>
+      <img src="/img/productos/tienda.jpg" alt={abierto ? 'Fachada de la pastelería' : ''} />
+      <div id="historia-panel" inert={!abierto}>
+        <button type="button" className="cerrar-historia" aria-label="Cerrar historia"
+          onClick={() => { abrir(false); sello.current.focus({ preventScroll: true }) }}>
+          <Icono nombre="cerrar" size={18} />
+        </button>
         <h2>Nuestra historia</h2>
-        <p>Desde 1950, Pastelería Mil Sabores acompaña los momentos más importantes de nuestros clientes.
-          Comenzamos como un pequeño local familiar y hoy seguimos fieles a las mismas recetas artesanales.</p>
-        <Link className="volver" to="/nosotros">Conócenos más <Icono nombre="siguiente" /></Link>
+        <p>En 1950 abrimos un pequeño local familiar. Desde entonces, en Mil Sabores seguimos preparando
+          nuestras recetas artesanales para acompañar tus celebraciones.</p>
+        <Link className="btn btn-primario" to="/nosotros">Conoce nuestra historia <Icono nombre="siguiente" size={17} /></Link>
       </div>
     </div>
   </aside>

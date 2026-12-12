@@ -1,4 +1,5 @@
 const trazos = {
+  cerrar: 'M5 5l14 14M19 5 5 19',
   corazon: 'M12 21 3.8 13C-2 6 6 0 12 6 18 0 26 6 20.2 13Z',
   panel: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   menu: 'M3 6h18M3 12h18M3 18h18',
