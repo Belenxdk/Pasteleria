@@ -8,9 +8,7 @@ export function CartProvider({ children }) {
   const agregarAlCarrito = (producto, unidades = 1) => setCarrito(actual => {
     const cantidad = actual.find(i => i.id === producto.id)?.cantidad ?? 0
     if (!Number.isInteger(unidades) || unidades < 1 || producto.activo === false || (producto.stock != null && cantidad + unidades > producto.stock)) return actual
-    let siguiente = actual
-    for (let i = 0; i < unidades; i++) siguiente = agregarProducto(siguiente, producto)
-    return siguiente
+    return agregarProducto(actual, producto, unidades)
   })
   const cambiarCantidadItem = (id, cantidad) => setCarrito(actual => {
     const item = actual.find(i => i.id === id)

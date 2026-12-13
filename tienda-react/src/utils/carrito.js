@@ -1,12 +1,11 @@
-
-export function agregarProducto(carrito, producto) {
+export function agregarProducto(carrito, producto, unidades = 1) {
   const existe = carrito.find((item) => item.id === producto.id)
   if (existe) {
     return carrito.map((item) =>
-      item.id === producto.id ? { ...item, cantidad: item.cantidad + 1 } : item,
+      item.id === producto.id ? { ...item, ...producto, cantidad: item.cantidad + unidades } : item,
     )
   }
-  return [...carrito, { ...producto, cantidad: 1 }]
+  return [...carrito, { ...producto, cantidad: unidades }]
 }
 
 export function cambiarCantidad(carrito, id, cantidad) {

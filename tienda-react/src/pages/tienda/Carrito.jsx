@@ -8,7 +8,7 @@ function Carrito() {
     const { carrito, cantidad, total, cambiarCantidadItem: onCambiarCantidad, eliminarDelCarrito: onEliminar, vaciarCarrito: onVaciar } = useCarrito()
     return (
         <Container as="main" className="py-4">
-            <h2 className="text-center mb-4">Tu carrito de compras</h2>
+            <h1 className="h2 text-center mb-4">Tu carrito de compras</h1>
             {carrito.length === 0 ? (
                 <Alert variant="info" className="text-center">
                     Tu carrito está vacío. <Link to="/productos">Ver productos</Link>
