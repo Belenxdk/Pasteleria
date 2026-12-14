@@ -1,0 +1,147 @@
+.historia {
+  --asoma: 78px;
+  --margen: 26px;
+  position: fixed;
+  z-index: 1010;
+  right: 0;
+  top: clamp(96px, 14dvh, 180px);
+  width: min(400px, 100%);
+  padding: 20px var(--margen) 24px 20px;
+  pointer-events: none;
+  overflow: clip;
+}
+.postal {
+  position: relative;
+  --foto: clamp(105px, 20dvh, 174px);
+  --oculta: calc(100% + var(--margen) - var(--asoma));
+  transform-origin: left top;
+  transform: translateX(var(--oculta)) rotate(-10deg);
+  transition: transform .42s cubic-bezier(.4,0,.2,1);
+}
+.postal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid #dbc3ab;
+  border-radius: 6px;
+  background-color: #fffaf0;
+  background-image: repeating-linear-gradient(115deg, #8b532106 0 1px, transparent 1px 4px);
+  box-shadow: 0 8px 22px #45241726, 0 2px 5px #522c2420;
+  transform-origin: top;
+  transform: scaleY(.48);
+  transition: transform .3s .14s ease-in-out;
+}
+.postal > img {
+  display: block;
+  width: 100%;
+  height: calc(var(--foto) + 22px);
+  padding: 11px;
+  background: #fffaf0;
+  object-fit: cover;
+  object-position: 50% 43%;
+  border-radius: 5px;
+}
+.matasellos {
+  position: absolute;
+  z-index: 1;
+  left: 7px;
+  top: 8px;
+  white-space: nowrap;
+  padding: 0;
+  width: 60px;
+  height: 60px;
+  border: 1px dashed #9d4860;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff6df, 0 4px 8px #42162245;
+  background: #fff6df;
+  color: #8c3652;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  font: bold .61rem var(--font-texto);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  pointer-events: auto;
+}
+.matasellos strong { font: italic bold 1.16rem/1.1 Georgia, serif; letter-spacing: -.03em; }
+.matasellos::after { content: ''; width: 1.6rem; border-top: 1px solid; margin-top: 3px; }
+.historia:not(.abierta) .matasellos::before {
+  content: '';
+  position: absolute;
+  inset: -8px -8px -2rem;
+}
+.matasellos:hover { background: #ffebdc; }
+#historia-panel {
+  color: #593b30;
+  padding: .45rem 1.4rem 1.3rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .15s, visibility .15s;
+}
+#historia-panel h2 {
+  font: 500 2rem/1.1 Georgia,serif;
+  margin: 0 0 .7rem;
+  letter-spacing: -.04em;
+}
+#historia-panel p { font-size: .98rem; line-height: 1.5; margin-bottom: 1rem; }
+#historia-panel .btn { display: inline-flex; gap: .65rem; align-items: center; padding: .7rem 1.05rem; font-size: .92rem; }
+.cerrar-historia {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  border: 0;
+  background: #fffcf5;
+  color: #612338;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.cerrar-historia:hover { background: #fbe1e4; }
+.historia.abierta .postal {
+  pointer-events: auto;
+  transform: translateX(0) rotate(0);
+  transition: transform .46s .14s cubic-bezier(.17,.76,.23,1.04);
+  animation: sacar-postal .38s ease-in-out;
+}
+.abierta .postal::before {
+  transform: scaleY(1);
+  transition: transform .25s .16s ease-out;
+}
+.abierta #historia-panel {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .24s .34s, visibility 0s .34s;
+}
+@keyframes sacar-postal {
+  0%, 100% { rotate: 0deg; }
+  22% { rotate: 3deg; }
+  48% { rotate: -2.5deg; }
+}
+@media(max-width: 1023px) {
+  .historia {
+    --margen: 14px;
+    --asoma: 64px;
+    position: absolute;
+    top: 69px;
+    width: min(354px, 100%);
+    padding-left: 14px;
+  }
+  .matasellos { width: 51px; height: 51px; font-size: .53rem; }
+  .matasellos strong { font-size: 1rem; }
+  .postal { --foto: clamp(96px, 17dvh, 140px); }
+  #historia-panel { padding: .25rem 1rem 1rem; }
+  #historia-panel h2 { font-size: 1.75rem; }
+  #historia-panel p { font-size: .92rem; margin-bottom: .75rem; }
+}
+@media(max-height: 565px) {
+  .historia { top: 68px; }
+  .postal { max-height: calc(100dvh - 102px); overflow-y: auto; }
+  .postal { --foto: 82px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  #root #historia-panel { transition: none; }
+}

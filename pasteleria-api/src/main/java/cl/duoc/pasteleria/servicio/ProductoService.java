@@ -5,6 +5,7 @@ import cl.duoc.pasteleria.modelo.Producto;
 import cl.duoc.pasteleria.repositorio.ProductoRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,7 @@ public class ProductoService {
         return repositorio.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No existe el producto"+ id));
     }
     public Producto crear(Producto producto){
+        producto.validarCodigo();
         producto.setId(UUID.randomUUID().toString());
         if (producto.getActivo() == null){
             producto.setActivo(true);
@@ -30,8 +32,12 @@ public class ProductoService {
         return repositorio.save(producto);
     }
 
+    @Transactional
     public Producto actualizar(String id, Producto datos){
-        Producto actual = buscar(id);
+        Producto actual = bloquear(id);
+        datos.validarCodigo();
+        actual.setCodigo(datos.getCodigo());
+        actual.setStockCritico(datos.getStockCritico());
         actual.setNombre(datos.getNombre());
         actual.setDescripcion(datos.getDescripcion());
         actual.setCategoria(datos.getCategoria());
@@ -46,7 +52,13 @@ public class ProductoService {
 
     }
 
+    @Transactional
     public void eliminar(String id){
-        repositorio.delete(buscar(id));
+        repositorio.delete(bloquear(id));
+    }
+
+    private Producto bloquear(String id) {
+        return repositorio.bloquearPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el producto " + id));
     }
 }

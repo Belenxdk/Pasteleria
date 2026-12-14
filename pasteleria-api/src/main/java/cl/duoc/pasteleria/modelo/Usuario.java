@@ -2,6 +2,8 @@ package cl.duoc.pasteleria.modelo;
 
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.Set;
 
 @Entity
 @Table(name = "usuarios")
@@ -22,6 +24,23 @@ public class Usuario {
 
     @Column(length = 300)
     private String direccion;
+    private String region;
+    private String comuna;
+
+    public String getRegion() { return region; }
+    public void setRegion(String region) { this.region = region; }
+    public String getComuna() { return comuna; }
+    public void setComuna(String comuna) { this.comuna = comuna; }
+
+    private LocalDate fechaNacimiento;
+    private Boolean credencialConfigurada;
+    private String versionSesion;
+
+    public String getVersionSesion() { return versionSesion; }
+    public void revocarSesiones() { versionSesion = java.util.UUID.randomUUID().toString(); }
+
+    private static final Set<String> CUENTAS_INICIALES = Set.of(
+            "admin@milsabores.cl", "vendedor@milsabores.cl", "cliente@milsabores.cl");
 
     @Column(unique = true, nullable = false)
     private String email;
@@ -53,8 +72,14 @@ public class Usuario {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
+    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
+    public boolean puedeAutenticarse() {
+        return rol != null && (Boolean.TRUE.equals(credencialConfigurada) || !CUENTAS_INICIALES.contains(email));
+    }
+    public void confirmarCredencial() { this.credencialConfigurada = true; }
     public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
+    public void setPassword(String password) { this.password = password; revocarSesiones(); }
 
     public Rol getRol() { return rol; }
     public void setRol(Rol rol) { this.rol = rol; }
